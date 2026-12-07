@@ -161,7 +161,7 @@ python3 scripts/prepare_runtime.py
 SDK 경로는 로컬 `local.properties` 또는 `ANDROID_HOME`으로 지정합니다.
 실행 엔진은 빌드 시 APK에 포함하고 Ubuntu 이미지는 설치할 때 공식 서버에서 다운로드합니다.
 
-## 라이선스
+## 라이센스
 
 자체 작성 앱 코드와 문서는 [MIT](LICENSE)입니다.
 **포함된 외부 엔진과 라이브러리가 모두 MIT인 것은 아닙니다.** PRoot·QEMU와 일부 의존성에는 GPL·LGPL 등 별도 라이선스가 적용됩니다.
