@@ -1,0 +1,476 @@
+package dev.phoneserver.app
+
+import android.Manifest
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
+import android.app.ActivityManager
+import android.app.AlertDialog
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Intent
+import android.content.IntentFilter
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.net.ConnectivityManager
+import android.net.Uri
+import android.os.BatteryManager
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.PowerManager
+import android.os.StatFs
+import android.os.SystemClock
+import android.provider.Settings
+import android.text.InputType
+import android.text.method.PasswordTransformationMethod
+import android.util.Base64
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowInsets
+import android.webkit.JavascriptInterface
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.*
+import org.json.JSONObject
+import java.io.File
+import java.util.concurrent.Executors
+
+private data class Draft(var mode: EngineMode=EngineMode.PROOT,var release: UbuntuRelease?=null,var step: Int=0,var memoryMb: Int=2048)
+
+class MainActivity : ComponentActivity() {
+    private val bg=Color.rgb(243,246,239)
+    private val ink=Color.rgb(22,46,43)
+    private val muted=Color.rgb(92,111,102)
+    private val green=Color.rgb(182,241,138)
+    private val handler=Handler(Looper.getMainLooper())
+    private val work=Executors.newSingleThreadExecutor()
+    private lateinit var container: LinearLayout
+    private lateinit var body: LinearLayout
+    private var draft=Draft()
+    private var screen="setup"
+    private var loading=false
+    private var releases=listOf<UbuntuRelease>()
+    private var catalogError=""
+    private var password=""
+    private var port=8022
+    private var statusView: TextView?=null
+    private var statsView: TextView?=null
+    private var progressView: ProgressBar?=null
+    private var logsView: TextView?=null
+    private val metrics=ProcessMetrics()
+    private var metricsPending=false
+    private var latestMetrics: ProcessMetrics.Sample?=null
+    private var web: WebView?=null
+    private val terminalCtrl=java.util.concurrent.atomic.AtomicBoolean(false)
+    private var subscribedSession: PtySession?=null
+    private var outputListener: ((ByteArray)->Unit)?=null
+    private val stateListener: () -> Unit={handler.post { updateState() }}
+    private val ticker=object : Runnable {
+        override fun run() { if(screen=="dashboard") updateStats(); handler.postDelayed(this,3000) }
+    }
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        onBackPressedDispatcher.addCallback(this,object: OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() { navigateBack() }
+        })
+        @Suppress("DEPRECATION")
+        (lastCustomNonConfigurationInstance as? Draft)?.let { draft=it }
+        screen=when { ServerState.busy -> "install"; ServerConfig.load(this)!=null -> "dashboard"; else -> "setup" }
+        if(screen=="dashboard" && !ServerState.running && ServerState.status=="서버가 설치되지 않았어요") ServerState.status="서버 중지됨"
+        window.statusBarColor=bg; window.navigationBarColor=bg
+        window.decorView.systemUiVisibility=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        render()
+        if(screen=="setup" && draft.step==1) loadCatalog()
+    }
+    @Deprecated("Retains non-secret draft only") override fun onRetainCustomNonConfigurationInstance(): Any=draft
+    override fun onStart() { super.onStart(); ServerState.listeners.add(stateListener); handler.post(ticker); updateState() }
+    override fun onStop() { ServerState.listeners.remove(stateListener); handler.removeCallbacks(ticker); super.onStop() }
+    override fun onDestroy() { detachTerminal(); work.shutdownNow(); super.onDestroy() }
+    private fun dp(v: Int)=(v*resources.displayMetrics.density).toInt()
+    private fun rounded(color: Int, radius: Int=20)=GradientDrawable().apply { setColor(color); cornerRadius=dp(radius).toFloat() }
+    private fun text(value: String, size: Float=15f, color: Int=ink, bold: Boolean=false): TextView=TextView(this).apply {
+        this.text=value; textSize=size; setTextColor(color); setLineSpacing(dp(4).toFloat(),1f)
+        if(bold) setTypeface(typeface,Typeface.BOLD)
+    }
+    private fun gap(parent: LinearLayout, height: Int=12) { parent.addView(View(this),LinearLayout.LayoutParams(1,dp(height))) }
+    private fun button(parent: LinearLayout, label: String, primary: Boolean=true, action: ()->Unit): Button = Button(this).apply {
+        text=label; isAllCaps=false; textSize=15f; setTextColor(if(primary) ink else ink)
+        background=rounded(if(primary) green else Color.WHITE,16)
+        minHeight=dp(52); setPadding(dp(12),dp(8),dp(12),dp(8))
+        setOnClickListener { action() }
+        parent.addView(this,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(10) })
+    }
+    private fun card(parent: LinearLayout=body, dark: Boolean=false, content: LinearLayout.()->Unit): LinearLayout=LinearLayout(this).apply {
+        orientation=LinearLayout.VERTICAL; background=rounded(if(dark) ink else Color.WHITE)
+        setPadding(dp(20),dp(20),dp(20),dp(20))
+        parent.addView(this,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(14) }); content()
+    }
+    private fun header(title: String, subtitle: String) {
+        body.addView(text(title,29f,bold=true)); gap(body,8); body.addView(text(subtitle,14f,muted)); gap(body,24)
+    }
+    private fun input(parent: LinearLayout, title: String, value: String="", numeric: Boolean=false): EditText {
+        parent.addView(text(title,13f,muted,true)); gap(parent,4)
+        return EditText(this).apply {
+            setText(value); setTextColor(ink); textSize=17f; setSingleLine(true)
+            inputType=if(numeric) InputType.TYPE_CLASS_NUMBER else InputType.TYPE_CLASS_TEXT
+            setPadding(dp(12),dp(12),dp(12),dp(12)); background=rounded(bg,10)
+            parent.addView(this,LinearLayout.LayoutParams(-1,dp(54))); gap(parent,14)
+        }
+    }
+    private fun render() {
+        detachTerminal(); statusView=null; statsView=null; progressView=null; logsView=null
+        container=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setBackgroundColor(bg) }
+        container.setOnApplyWindowInsetsListener { view,insets ->
+            if(Build.VERSION.SDK_INT>=30) {
+                val bars=insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime())
+                view.setPadding(bars.left,bars.top,bars.right,bars.bottom)
+            } else { @Suppress("DEPRECATION") view.setPadding(insets.systemWindowInsetLeft,insets.systemWindowInsetTop,insets.systemWindowInsetRight,insets.systemWindowInsetBottom) }
+            insets
+        }
+        setContentView(container)
+        val brand=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL; setPadding(dp(24),dp(16),dp(24),dp(12)) }
+        brand.addView(text("▤  폰서버",18f,bold=true),LinearLayout.LayoutParams(0,-2,1f))
+        brand.addView(text("ANDROID 10+",10f,muted,true)); container.addView(brand)
+        if(screen=="terminal") { terminalScreen(); return }
+        body=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(24),dp(12),dp(24),dp(32)) }
+        val scroll=ScrollView(this).apply { isFillViewport=true; addView(body) }
+        container.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
+        when(screen) {
+            "setup" -> setupScreen()
+            "install" -> installScreen()
+            "ssh" -> sshScreen()
+            "power" -> powerScreen()
+            "compatibility" -> compatibilityScreen()
+            else -> dashboard()
+        }
+        if(screen !in listOf("setup","install")) navigation()
+    }
+    private fun setupScreen() {
+        if(!Validation.arm64()) { header("지원하지 않는 기기", "현재 빌드는 ARM64 전용이에요."); return }
+        body.addView(text("SETUP  /  0${draft.step+1}",11f,muted,true)); gap(body,12)
+        when(draft.step) {
+            0 -> {
+                header("잠든 폰을\n나만의 서버로.","명령어 입력 없이 Ubuntu를 설치하고 관리하세요.")
+                modeCard(EngineMode.PROOT,"가볍게 시작하기","SSH · Node.js · Python\nAndroid 커널 공유 / Docker Engine 미지원")
+                modeCard(EngineMode.VM,"독립적인 Linux 환경","별도 Linux 커널 · Docker 사용 가능 조건 제공\n소프트웨어 에뮬레이션 / 더 느리고 메모리 사용 증가")
+                card { addView(text("기기 준비 상태",16f,bold=true)); gap(this,8); addView(text("Android ${Build.VERSION.RELEASE} · ARM64\n저장 공간 ${gib(filesDir.usableSpace)}GB 사용 가능",14f,muted)) }
+                button(body,"다음 · Ubuntu 버전 선택") { draft.step=1; releases=emptyList(); render(); loadCatalog() }
+                button(body,"지원 버전·스토어 배포 안내",false) { screen="compatibility"; render() }
+            }
+            1 -> {
+                header("Ubuntu 버전 선택", "공식 서버에서 현재 제공하는 ARM64 LTS 이미지를 확인해요.")
+                if(loading) { body.addView(ProgressBar(this)); gap(body); body.addView(text("설치 가능한 버전을 확인하고 있어요",14f,muted)) }
+                if(catalogError.isNotEmpty()) card { addView(text(catalogError,14f)); button(this,"다시 확인") { loadCatalog() } }
+                releases.forEachIndexed { index,release ->
+                    card {
+                        addView(text("Ubuntu ${release.version} LTS${if(index==0) " · 최신 제공 버전" else ""}",18f,bold=true))
+                        gap(this,6); addView(text(release.fileName,12f,muted))
+                        button(this,"이 버전 선택") { draft.release=release; draft.step=2; render() }
+                    }
+                }
+                button(body,"이전",false) { draft.step=0; render() }
+            }
+            2 -> accountScreen()
+            else -> confirmScreen()
+        }
+    }
+    private fun modeCard(mode: EngineMode,title: String,description: String) {
+        val selected=draft.mode==mode
+        card(dark=selected) {
+            val color=if(selected) Color.WHITE else ink
+            addView(text("${if(selected) "●" else "○"}  ${mode.title}",17f,color,true)); gap(this,8)
+            addView(text(title,14f,if(selected) green else muted,true)); gap(this,6)
+            addView(text(description,13f,if(selected) Color.rgb(213,227,217) else muted))
+            setOnClickListener { draft.mode=mode; draft.release=null; render() }
+            contentDescription="${mode.title} 선택"
+        }
+    }
+    private fun loadCatalog() {
+        if(loading) return
+        loading=true; catalogError=""; render()
+        val mode=draft.mode
+        work.execute {
+            val result=runCatching { UbuntuImages.releases(mode) }
+            handler.post {
+                if(isDestroyed) return@post
+                loading=false
+                if(draft.mode==mode) { releases=result.getOrDefault(emptyList()); catalogError=result.exceptionOrNull()?.message ?: "" }
+                if(screen=="setup" && draft.step==1) render()
+            }
+        }
+    }
+    private fun accountScreen() {
+        header("계정과 접속 설정", "Ubuntu ${draft.release?.version} · ${draft.mode.title}")
+        card {
+            addView(text("Ubuntu 계정: root",18f,bold=true)); gap(this,6)
+            addView(text("Ubuntu 내부 관리자 계정이에요. 휴대폰을 루팅하지 않아요.",13f,muted)); gap(this)
+            val pass=input(this,"비밀번호 · 12자 이상",password)
+            pass.inputType=InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            pass.transformationMethod=PasswordTransformationMethod.getInstance()
+            pass.importantForAutofill=View.IMPORTANT_FOR_AUTOFILL_NO
+            val show=CheckBox(this@MainActivity).apply { text="입력한 비밀번호 보기"; setTextColor(ink) }
+            addView(show); gap(this)
+            show.setOnCheckedChangeListener { _,checked -> pass.transformationMethod=if(checked) null else PasswordTransformationMethod.getInstance(); pass.setSelection(pass.length()) }
+            val confirm=input(this,"비밀번호 확인")
+            confirm.inputType=InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            confirm.transformationMethod=PasswordTransformationMethod.getInstance(); confirm.importantForAutofill=View.IMPORTANT_FOR_AUTOFILL_NO
+            val portInput=input(this,"SSH 포트",port.toString(),true)
+            if(draft.mode==EngineMode.VM) {
+                addView(text("가상머신 메모리",13f,muted,true))
+                val memory=Spinner(this@MainActivity)
+                memory.adapter=ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,listOf("1024MB · 가벼운 작업","2048MB · 기본","3072MB · 여유 메모리 필요","4096MB · 여유 메모리 필요"))
+                memory.setSelection(draft.memoryMb/1024-1)
+                memory.onItemSelectedListener=object: AdapterView.OnItemSelectedListener {
+                    override fun onNothingSelected(parent: AdapterView<*>?) {}
+                    override fun onItemSelected(parent: AdapterView<*>?,view: View?,position: Int,id: Long) { draft.memoryMb=(position+1)*1024 }
+                }
+                addView(memory)
+            }
+            button(this,"다음 · 설치 내용 확인") {
+                runCatching {
+                    val value=pass.text.toString(); Validation.password(value)
+                    require(value==confirm.text.toString()) { "비밀번호가 서로 달라요." }
+                    port=Validation.port(portInput.text.toString()); password=value
+                    draft.step=3; render()
+                }.onFailure { message(it.message ?: "입력값을 확인해 주세요") }
+            }
+        }
+        button(body,"이전",false) { password=""; draft.step=1; render() }
+    }
+    private fun confirmScreen() {
+        header("서버를 설치할까요?","설치 중에는 앱을 강제로 종료하지 마세요.")
+        card(dark=true) {
+            addView(text("Ubuntu ${draft.release?.version}",25f,Color.WHITE,true)); gap(this)
+            addView(text("${draft.mode.title}\n계정 root · SSH 포트 $port\n${if(draft.mode==EngineMode.VM) "메모리 ${draft.memoryMb}MB · 가상 디스크 12GB" else "최소 여유 공간 3GB"}",15f,Color.WHITE))
+        }
+        card { addView(text("접속은 설치 후에",17f,bold=true)); gap(this,8); addView(text("비밀번호는 설치에만 사용하며 앱 설정이나 로그에 저장하지 않아요. SSH 비밀번호 로그인은 활성화돼요. 외부 접속에는 VPN 또는 공유기 설정이 별도로 필요해요.",14f,muted)) }
+        if(draft.mode==EngineMode.VM) body.addView(text("첫 부팅에서 계정·SSH 설정이 적용돼요. 가속 없는 에뮬레이션이므로 부팅 시간이 길어질 수 있어요.",13f,muted))
+        button(body,"Ubuntu 설치 시작") {
+            val release=draft.release ?: return@button
+            if(password.isEmpty()) { draft.step=2; render(); return@button }
+            ServerState.installRequest=InstallRequest(release,ServerConfig(draft.mode,release.version,port,draft.memoryMb),password.toCharArray())
+            password=""; ServerState.busy=true; ServerState.status="설치 준비 중"
+            // Service owns the install flag once it receives this request.
+            ServerState.busy=false
+            screen="install"; action("INSTALL"); render()
+        }
+        button(body,"설정 수정",false) { draft.step=2; render() }
+    }
+    private fun installScreen() {
+        header("서버를 준비하고 있어요","다운로드 → 검증 → 설치 → 계정·SSH 설정")
+        card {
+            statusView=text(ServerState.status,18f,bold=true); addView(statusView); gap(this,16)
+            progressView=ProgressBar(this@MainActivity,null,android.R.attr.progressBarStyleHorizontal).apply { max=100; isIndeterminate=true }; addView(progressView)
+            gap(this,14); addView(text("비밀번호나 인증키는 로그에 표시하지 않아요.",12f,muted))
+        }
+        logsView=text(ServerState.logs(),12f,muted).apply { typeface=Typeface.MONOSPACE }; body.addView(logsView)
+        if(!ServerState.busy && ServerState.status=="설치 실패") {
+            button(body,"다시 설정하기") { draft.step=2; screen="setup"; render() }
+        }
+    }
+    private fun dashboard() {
+        val config=ServerConfig.load(this)
+        if(config==null) { screen="setup"; setupScreen(); return }
+        header("나의 작은 서버", "Ubuntu ${config.version} · ${config.mode.title}")
+        card(dark=true) {
+            addView(text(if(ServerState.running) "●  ONLINE" else "○  OFFLINE",12f,green,true)); gap(this,12)
+            statusView=text(ServerState.status,23f,Color.WHITE,true); addView(statusView); gap(this,12)
+            addView(text("SSH ${if(ServerState.sshReady) "응답 확인됨" else "응답 확인 전"}\n외부 접속  별도 네트워크 설정 필요",13f,Color.rgb(213,227,217)))
+        }
+        card { addView(text("휴대폰 상태",17f,bold=true)); gap(this,10); statsView=text("확인 중",14f,muted); addView(statsView) }
+        button(body,if(ServerState.running) "서버 안전하게 중지" else "서버 시작") {
+            action(if(ServerState.running) "STOP" else "START"); handler.postDelayed({ render() },300)
+        }
+        if(ServerState.running) {
+            button(body,"터미널 열기 · TUI",false) { screen="terminal"; render() }
+            button(body,"강제 중지",false) {
+                AlertDialog.Builder(this).setTitle("서버를 강제 중지할까요?").setMessage("실행 중인 DB·파일 쓰기가 중단될 수 있어요. 먼저 안전하게 중지를 사용해 주세요.")
+                    .setNegativeButton("취소",null).setPositiveButton("강제 중지") { _,_ -> action("FORCE_STOP") }.show()
+            }
+        }
+        button(body,"SSH 접속 방법",false) { screen="ssh"; render() }
+        button(body,"절전 설정 확인",false) { screen="power"; render() }
+        card { addView(text("작업 기록",16f,bold=true)); gap(this,8); logsView=text(ServerState.logs().ifEmpty { "아직 기록이 없어요." },12f,muted); addView(logsView) }
+        updateStats()
+    }
+    private fun updateStats() {
+        val info=ActivityManager.MemoryInfo().also { getSystemService(ActivityManager::class.java).getMemoryInfo(it) }
+        val battery=registerReceiver(null,IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val level=battery?.getIntExtra(BatteryManager.EXTRA_LEVEL,-1) ?: -1
+        val scale=battery?.getIntExtra(BatteryManager.EXTRA_SCALE,100) ?: 100
+        val temperature=(battery?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE,0) ?: 0)/10f
+        val elapsed=if(ServerState.running) (SystemClock.elapsedRealtime()-ServerState.startedAt)/1000 else 0
+        val pss=getSystemService(ActivityManager::class.java).getProcessMemoryInfo(intArrayOf(android.os.Process.myPid())).firstOrNull()?.totalPss ?: 0
+        if(ServerState.running && !metricsPending && !work.isShutdown) ServerState.session?.let { session ->
+            metricsPending=true
+            val terminalPid=ServerState.terminal?.pid
+            work.execute {
+                val value=metrics.sample(session.pid,terminalPid)
+                handler.post { latestMetrics=value; metricsPending=false }
+            }
+        }
+        val sample=if(ServerState.running) latestMetrics else null
+        val cpu=sample?.cpu?.let { String.format(java.util.Locale.KOREA,"%.1f%%",it) } ?: "측정 대기"
+        val runtime=sample?.let { "엔진 CPU  $cpu (코어 1개 = 100%)\n엔진 RSS 합계  ${it.rssBytes/1048576}MB · ${it.processCount}개 프로세스" } ?: "엔진 사용량  ${if(ServerState.running) "접근 제한 또는 측정 대기" else "서버 중지됨"}"
+        statsView?.text="전체 RAM  ${gib(info.totalMem-info.availMem)} / ${gib(info.totalMem)}GB\n휴대폰 저장 공간  ${gib(filesDir.usableSpace)}GB 남음\n앱 메모리  ${pss/1024}MB (게스트 프로세스 제외)\n$runtime\n배터리  ${if(level>=0 && scale>0) level*100/scale else "—"}% · ${temperature}°C\n서버 실행  ${elapsed/3600}시간 ${elapsed%3600/60}분\nRSS는 공유 메모리를 중복 포함할 수 있고, Android 제한으로 수집 범위가 달라져요."
+    }
+    private fun sshScreen() {
+        val config=ServerConfig.load(this) ?: return
+        header("SSH로 연결하기","PC의 터미널·PowerShell에서 실행하세요.")
+        val cm=getSystemService(ConnectivityManager::class.java)
+        val addresses=cm.allNetworks.flatMap { network -> cm.getLinkProperties(network)?.linkAddresses.orEmpty() }
+            .map { it.address }.filter { it is java.net.Inet4Address && !it.isLoopbackAddress }.mapNotNull { it.hostAddress }.distinct()
+        card {
+            addView(text("1. 같은 Wi-Fi에서 접속",18f,bold=true)); gap(this)
+            if(addresses.isEmpty()) addView(text("네트워크 IPv4 주소가 없어요. Wi-Fi 연결을 확인해 주세요.",14f,muted))
+            addresses.forEach { address ->
+                val command="ssh -p ${config.port} root@$address"
+                addView(text(command,14f).apply { typeface=Typeface.MONOSPACE; setTextIsSelectable(true) })
+                button(this,"접속 명령어 복사",false) { getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("SSH",command)); message("복사했어요") }
+            }
+            gap(this); addView(text("설정한 Ubuntu root 비밀번호를 입력하세요. PC SSH 비밀번호 입력은 보통 화면에 표시되지 않아요. 최초 접속의 호스트키 지문은 아래 값과 비교하세요.",13f,muted))
+            button(this,"호스트키 지문 확인",false) { fingerprint(config) }
+        }
+        card {
+            addView(text("2. 외부에서 접속",18f,bold=true)); gap(this)
+            addView(text("VPN 방식: 폰과 PC에 Tailscale을 연결한 뒤, 위 주소 대신 폰의 Tailscale IP를 사용하세요.\n\n공유기 방식: TCP 외부 포트 → 폰 IPv4:${config.port}로 연결하세요. 이중 공유기·통신사 NAT에서는 추가 조치가 필요해요.\n\n가상머신은 SSH 포트만 기본 전달해요. 웹 서비스·PostgreSQL 포트는 현재 자동 전달하지 않아요.",14f,muted))
+            button(this,"Tailscale 설치 안내",false) { openUrl("https://tailscale.com/download/android") }
+        }
+        button(body,"절전 설정 이어서 확인") { screen="power"; render() }
+    }
+    private fun fingerprint(config: ServerConfig) {
+        if(config.mode==EngineMode.VM) { message("가상머신 터미널에서 ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub 를 실행하세요."); return }
+        runCatching {
+            val key=File(filesDir,"ubuntu/etc/ssh/ssh_host_ed25519_key.pub").readText().trim().split(' ')
+            val digest=java.security.MessageDigest.getInstance("SHA-256").digest(Base64.decode(key[1],Base64.DEFAULT))
+            "SHA256:"+Base64.encodeToString(digest,Base64.NO_WRAP or Base64.NO_PADDING)
+        }.onSuccess { AlertDialog.Builder(this).setTitle("SSH 호스트키 지문").setMessage(it).setPositiveButton("확인",null).show() }.onFailure { message("설치 후 호스트키를 확인할 수 있어요") }
+    }
+    private fun powerScreen() {
+        header("화면은 꺼도,\n서버는 계속.","앱 실행 중에는 알림과 CPU 깨우기 잠금을 사용해요. 강제 종료·절전 정책까지 완전히 막지는 못해요.")
+        val pm=getSystemService(PowerManager::class.java)
+        card {
+            addView(text("배터리 최적화 ${if(pm.isIgnoringBatteryOptimizations(packageName)) "예외 적용됨" else "설정 확인 필요"}",18f,bold=true)); gap(this)
+            addView(text("설정에서 폰서버의 배터리 사용을 ‘제한 없음’으로 설정하세요. 기기에 따라 메뉴 이름이 달라요.",14f,muted))
+            button(this,"앱 설정 열기") { openSettings(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:$packageName"))) }
+            button(this,"배터리 최적화 목록",false) { openSettings(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
+        }
+        card {
+            addView(text("삼성 Galaxy 추가 설정",18f,bold=true)); gap(this)
+            addView(text("설정 → 배터리 및 디바이스 케어 → 배터리 → 백그라운드 사용 제한\n\n‘절전 상태로 전환하지 않을 앱’에 폰서버와 사용하는 VPN 앱을 추가하세요. 절전 모드도 해제하세요.\n\n화면을 항상 켜 둘 필요는 없어요. 화면을 끈 뒤 다른 기기에서 재접속해 확인하세요.",14f,muted))
+        }
+        button(body,"권한·상태 다시 확인",false) { render() }
+    }
+    private fun compatibilityScreen() {
+        header("지원 범위와 제한","앱 설치 가능 여부와 Ubuntu 실행 가능 여부는 달라요.")
+        card {
+            addView(text("Android 10 이상 · ARM64",19f,bold=true)); gap(this)
+            addView(text("minSdk 29 / targetSdk 36\n상위 Android 버전 일괄 차단 없음\n\nAndroid 10부터 앱 데이터 폴더의 실행 파일 직접 실행이 제한돼요. PRoot·QEMU는 APK에 포함하고, Ubuntu 실행은 각각의 엔진이 담당해요. PRoot는 기기별 ptrace·SELinux 제한에 따라 실패할 수 있어요.\n\nAndroid 14는 targetSdk 23 미만, Android 15는 targetSdk 24 미만인 오래된 앱의 설치를 차단해요. 이 앱의 targetSdk에는 해당하지 않아요.\n\nPlay 배포: 다운로드 실행 코드 정책·specialUse 포그라운드 서비스 심사·16KB 페이지 호환성 검증이 별도로 필요해요. 현재 빌드가 Play 승인되었다는 의미는 아니에요.",14f,muted))
+        }
+        button(body,"오픈소스 라이선스",false) {
+            val contents=runCatching { assets.open("licenses/THIRD_PARTY_NOTICES.txt").bufferedReader().use { it.readText() } }.getOrDefault("라이선스 정보는 저장소의 THIRD_PARTY_NOTICES.md에서 확인하세요.")
+            val notice=text(contents,12f).apply { setTextIsSelectable(true); setPadding(dp(20),dp(12),dp(20),dp(12)) }
+            AlertDialog.Builder(this).setTitle("오픈소스 라이선스").setView(ScrollView(this).apply { addView(notice) }).setPositiveButton("닫기",null).show()
+        }
+        button(body,"돌아가기") { screen=if(ServerConfig.load(this)==null) "setup" else "dashboard"; render() }
+    }
+    private fun navigation() {
+        val row=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; setPadding(dp(20),dp(8),dp(20),dp(12)); setBackgroundColor(Color.WHITE) }
+        listOf("dashboard" to "서버","ssh" to "접속","power" to "절전","compatibility" to "지원").forEach { (target,label) ->
+            val view=text(label,14f,if(screen==target) ink else muted,screen==target).apply {
+                gravity=Gravity.CENTER; setPadding(0,dp(12),0,dp(12)); setOnClickListener { screen=target; render() }
+            }; row.addView(view,LinearLayout.LayoutParams(0,dp(48),1f))
+        }; container.addView(row)
+    }
+    @Suppress("SetJavaScriptEnabled")
+    private fun terminalScreen() {
+        val config=ServerConfig.load(this)
+        if(config==null || !ServerState.running) { screen="dashboard"; render(); return }
+        val top=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; setPadding(dp(16),0,dp(16),dp(8)); gravity=Gravity.CENTER_VERTICAL }
+        val back=text("‹ 서버",16f,bold=true).apply { setPadding(dp(8),dp(12),dp(20),dp(12)); setOnClickListener { screen="dashboard"; render() } }
+        top.addView(back); top.addView(text(if(config.mode==EngineMode.VM) "Ubuntu 시리얼 콘솔" else "Ubuntu 터미널",14f,muted)); container.addView(top)
+        val session=if(config.mode==EngineMode.VM) ServerState.session else {
+            if(ServerState.terminal?.alive!=true) runCatching { Engine(this).openTerminal { ServerState.log("터미널 세션이 종료되었어요.") } }.onSuccess { ServerState.terminal=it }.onFailure { message(it.message ?: "터미널 오류") }
+            ServerState.terminal
+        }
+        if(session==null) { screen="dashboard"; render(); return }
+        subscribedSession=session
+        var ctrlIndicator: TextView?=null
+        fun deliver(value: String) {
+            val control=value.length==1 && terminalCtrl.getAndSet(false)
+            val data=if(control) (value[0].uppercaseChar().code and 31).toChar().toString() else value
+            if(control) handler.post { ctrlIndicator?.setTextColor(if(terminalCtrl.get()) green else Color.WHITE) }
+            session.send(data.toByteArray())
+        }
+        val view=TerminalWebView(this,::deliver).apply {
+            setBackgroundColor(Color.rgb(16,28,32)); settings.javaScriptEnabled=true
+            settings.allowFileAccess=false; settings.allowContentAccess=false; settings.domStorageEnabled=false
+            settings.setSupportZoom(false); settings.saveFormData=false
+            webViewClient=object: WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?)=true
+            }
+            addJavascriptInterface(object {
+                @JavascriptInterface fun input(value: String) { deliver(value) }
+                @JavascriptInterface fun resize(cols: Int,rows: Int) { session.resize(cols,rows) }
+                @JavascriptInterface fun ready() { handler.post {
+                    outputListener?.let { session.listeners.remove(it) }
+                    outputListener={ bytes -> handler.post { if(web===this@apply) writeTerminal(bytes) } }
+                    // Subscribe before replay. Output is only retained in bounded process memory.
+                    outputListener?.let { session.listeners.add(it) }
+                    session.history().forEach { writeTerminal(it) }
+                } }
+            },"PhoneTerminal")
+        }
+        web=view; container.addView(view,LinearLayout.LayoutParams(-1,0,1f))
+        val keys=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; setBackgroundColor(ink) }
+        listOf("Ctrl" to "CTRL","Esc" to "\u001b","Tab" to "\t","↑" to "\u001b[A","↓" to "\u001b[B","←" to "\u001b[D","→" to "\u001b[C").forEach { (label,key) ->
+            val b=text(label,14f,Color.WHITE,true).apply { gravity=Gravity.CENTER; setOnClickListener {
+                if(key=="CTRL") { val armed=!terminalCtrl.get(); terminalCtrl.set(armed); setTextColor(if(armed) green else Color.WHITE) }
+                else deliver(key)
+                view.evaluateJavascript("term.focus()",null)
+            } }
+            if(key=="CTRL") ctrlIndicator=b
+            keys.addView(b,LinearLayout.LayoutParams(0,dp(48),1f))
+        }; container.addView(keys)
+        view.loadUrl("file:///android_asset/terminal/index.html")
+    }
+    private fun writeTerminal(bytes: ByteArray) { web?.evaluateJavascript("window.writeBase64('${Base64.encodeToString(bytes,Base64.NO_WRAP)}')",null) }
+    private fun detachTerminal() {
+        terminalCtrl.set(false)
+        outputListener?.let { subscribedSession?.listeners?.remove(it) }; outputListener=null; subscribedSession=null
+        web?.removeJavascriptInterface("PhoneTerminal"); web?.destroy(); web=null
+    }
+    private fun updateState() {
+        if(isDestroyed) return
+        if(screen=="install" && !ServerState.busy && ServerConfig.load(this)!=null) { screen="dashboard"; render(); return }
+        if(screen=="install" && !ServerState.busy && ServerState.status=="설치 실패" && logsView?.text.toString()!=ServerState.logs()) { render(); return }
+        statusView?.text=ServerState.status
+        progressView?.apply { isIndeterminate=ServerState.progress<0; if(ServerState.progress>=0) progress=ServerState.progress }
+        logsView?.text=ServerState.logs()
+        if(screen=="dashboard") {
+            val tag="${ServerState.running}:${ServerState.sshReady}"
+            if(container.tag!=tag) { render(); container.tag=tag }
+        }
+    }
+    private fun action(value: String) {
+        if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS),11)
+        runCatching { startForegroundService(Intent(this,ServerService::class.java).setAction(value)) }.onFailure { message(it.message ?: "서비스를 시작할 수 없어요") }
+    }
+    private fun openSettings(intent: Intent) { runCatching { startActivity(intent) }.onFailure { message("이 기기에서는 해당 설정 화면을 열 수 없어요") } }
+    private fun openUrl(url: String) { runCatching { startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url))) }.onFailure { message("브라우저를 찾지 못했어요") } }
+    private fun message(value: String) { Toast.makeText(this,value,Toast.LENGTH_LONG).show() }
+    private fun gib(value: Long)=String.format(java.util.Locale.KOREA,"%.1f",value/1073741824.0)
+    private fun navigateBack() {
+        when {
+            screen=="install" && ServerState.busy -> moveTaskToBack(true)
+            screen !in listOf("setup","dashboard") -> { screen=if(ServerConfig.load(this)!=null) "dashboard" else "setup"; render() }
+            screen=="setup" && draft.step>0 -> { draft.step--; render(); if(draft.step==1 && releases.isEmpty()) loadCatalog() }
+            else -> moveTaskToBack(true)
+        }
+    }
+}

@@ -1,0 +1,5 @@
+PRoot and QEMU are bundled as separate executable programs.
+Termux package versions and binary checksums: runtime-lock.json.
+Upstream source URLs and license identifiers: adjacent *-source.txt recipes.
+Recipe repository snapshot: 8ba6bcb5876aa28b7ad81c9150fac9bb10f0cc7c
+Public redistribution requires satisfying each upstream license and corresponding-source requirements.

@@ -1,0 +1,2278 @@
+{
+  "repository": "https://github.com/termux/termux-packages",
+  "git_tree": "8ba6bcb5876aa28b7ad81c9150fac9bb10f0cc7c",
+  "files": [
+    {
+      "path": "LICENSE.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a901a9b5b014d9e50316d300066ed0069f1f4bd8",
+      "size": 565,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/a901a9b5b014d9e50316d300066ed0069f1f4bd8"
+    },
+    {
+      "path": "build-package.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "1ffc3f713c331ca2776e88b7197c291b9e13d094",
+      "size": 37513,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/1ffc3f713c331ca2776e88b7197c291b9e13d094"
+    },
+    {
+      "path": "clean.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "f5a7d91157d741b8f3e98f4801faee26a34ca262",
+      "size": 4011,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/f5a7d91157d741b8f3e98f4801faee26a34ca262"
+    },
+    {
+      "path": "ndk-patches/23c/bits-struct_file.h.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7e5bf09b33a2355f1924b4d8e58128a4294b05cd",
+      "size": 3548,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/7e5bf09b33a2355f1924b4d8e58128a4294b05cd"
+    },
+    {
+      "path": "ndk-patches/23c/dirent.h.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5865a94871f8e791567c88b4ac24a1c2e3e90d45",
+      "size": 246,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/5865a94871f8e791567c88b4ac24a1c2e3e90d45"
+    },
+    {
+      "path": "ndk-patches/23c/grp.h.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e11c8ff1452b69c076be858eded34e56c287726c",
+      "size": 1090,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/e11c8ff1452b69c076be858eded34e56c287726c"
+    },
+    {
+      "path": "ndk-patches/23c/linux-fcntl.h.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "727c39832863b5f0180e2041423a8e86865cb439",
+      "size": 314,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/727c39832863b5f0180e2041423a8e86865cb439"
+    },
+    {
+      "path": "ndk-patches/23c/paths.h.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b5c2684da46d7dc844c5b7669b8c6739484a1c4d",
+      "size": 1145,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/b5c2684da46d7dc844c5b7669b8c6739484a1c4d"
+    },
+    {
+      "path": "ndk-patches/23c/pwd.h.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c9d9f7ff8a75d0387c5b5dc2c61073a7c5bfcb65",
+      "size": 2093,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/c9d9f7ff8a75d0387c5b5dc2c61073a7c5bfcb65"
+    },
+    {
+      "path": "ndk-patches/23c/redefine-TCSAFLUSH.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c063a89586181e1eec72e4885bee0273a61b0f04",
+      "size": 941,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/c063a89586181e1eec72e4885bee0273a61b0f04"
+    },
+    {
+      "path": "ndk-patches/23c/semaphore.h.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0955488179e73b15554b51e0f8eef44831c52d28",
+      "size": 500,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/0955488179e73b15554b51e0f8eef44831c52d28"
+    },
+    {
+      "path": "ndk-patches/23c/stdio.h.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f27d3a5cd8ee0ff64c3c03881bf075890083cde6",
+      "size": 2530,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/f27d3a5cd8ee0ff64c3c03881bf075890083cde6"
+    },
+    {
+      "path": "ndk-patches/23c/stdlib.h.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bb16db856c6baac4be2921fe502ca3ca8d7cbe24",
+      "size": 610,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/bb16db856c6baac4be2921fe502ca3ca8d7cbe24"
+    },
+    {
+      "path": "ndk-patches/23c/sys-cdefs.h.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "35508ca4444a203dc5c0ba327683665e40ec2104",
+      "size": 312,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/35508ca4444a203dc5c0ba327683665e40ec2104"
+    },
+    {
+      "path": "ndk-patches/23c/syslog.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f29784aeda9361cda3bcff10122b27e3434eb040",
+      "size": 841,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/f29784aeda9361cda3bcff10122b27e3434eb040"
+    },
+    {
+      "path": "ndk-patches/23c/unistd.h.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "37ea0a2fe20c7aae38ed25d5d095f018fa0dc032",
+      "size": 2288,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/37ea0a2fe20c7aae38ed25d5d095f018fa0dc032"
+    },
+    {
+      "path": "ndk-patches/23c/utmp.h.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "51932dd25f870de33ae79904aaf5317d413fb6f2",
+      "size": 530,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/51932dd25f870de33ae79904aaf5317d413fb6f2"
+    },
+    {
+      "path": "ndk-patches/30/bits-struct_file.h.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7a130c889319a3d9a6c39f4a80c6d2dba94d90df",
+      "size": 3552,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/7a130c889319a3d9a6c39f4a80c6d2dba94d90df"
+    },
+    {
+      "path": "ndk-patches/30/dirent.h.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5865a94871f8e791567c88b4ac24a1c2e3e90d45",
+      "size": 246,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/5865a94871f8e791567c88b4ac24a1c2e3e90d45"
+    },
+    {
+      "path": "ndk-patches/30/fcntl.h.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e040813e617287954167c29aeed8772a55699630",
+      "size": 748,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/e040813e617287954167c29aeed8772a55699630"
+    },
+    {
+      "path": "ndk-patches/30/grp.h.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dd291e9c1319f3e436bcddabfc23096dcca7e217",
+      "size": 1141,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/dd291e9c1319f3e436bcddabfc23096dcca7e217"
+    },
+    {
+      "path": "ndk-patches/30/linux-fcntl.h.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2e392aecf395db4e116b5f992ea7631cf061add8",
+      "size": 629,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/2e392aecf395db4e116b5f992ea7631cf061add8"
+    },
+    {
+      "path": "ndk-patches/30/paths.h.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5e324382cf0ca2afd9b35f44f9749b098421a223",
+      "size": 1151,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/5e324382cf0ca2afd9b35f44f9749b098421a223"
+    },
+    {
+      "path": "ndk-patches/30/pwd.h.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b9cb364f90aff2a1d53b80dd6dfd4ecba8697d78",
+      "size": 2062,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/b9cb364f90aff2a1d53b80dd6dfd4ecba8697d78"
+    },
+    {
+      "path": "ndk-patches/30/redefine-TCSAFLUSH.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c063a89586181e1eec72e4885bee0273a61b0f04",
+      "size": 941,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/c063a89586181e1eec72e4885bee0273a61b0f04"
+    },
+    {
+      "path": "ndk-patches/30/semaphore.h.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4e02017a71ce2933e0ce7daa0878de02f7a729f1",
+      "size": 555,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/4e02017a71ce2933e0ce7daa0878de02f7a729f1"
+    },
+    {
+      "path": "ndk-patches/30/stdio.h.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7e3aa43679d7d1b46932a0d08fc376498cc9747c",
+      "size": 2676,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/7e3aa43679d7d1b46932a0d08fc376498cc9747c"
+    },
+    {
+      "path": "ndk-patches/30/stdlib.h.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ba512f4624c16f69394a9ca354c106173f3dacd0",
+      "size": 1263,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/ba512f4624c16f69394a9ca354c106173f3dacd0"
+    },
+    {
+      "path": "ndk-patches/30/sys-cdefs.h.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "35508ca4444a203dc5c0ba327683665e40ec2104",
+      "size": 312,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/35508ca4444a203dc5c0ba327683665e40ec2104"
+    },
+    {
+      "path": "ndk-patches/30/sys-time.h.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6aeaecffecf01da64f0218cbd875c32d47f0e0fd",
+      "size": 1286,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/6aeaecffecf01da64f0218cbd875c32d47f0e0fd"
+    },
+    {
+      "path": "ndk-patches/30/syslog.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f29784aeda9361cda3bcff10122b27e3434eb040",
+      "size": 841,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/f29784aeda9361cda3bcff10122b27e3434eb040"
+    },
+    {
+      "path": "ndk-patches/30/time.h.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cd2fb955d8eb6f97b5b4282e69585b50ad7fccbe",
+      "size": 444,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/cd2fb955d8eb6f97b5b4282e69585b50ad7fccbe"
+    },
+    {
+      "path": "ndk-patches/30/unistd.h.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "37ea0a2fe20c7aae38ed25d5d095f018fa0dc032",
+      "size": 2288,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/37ea0a2fe20c7aae38ed25d5d095f018fa0dc032"
+    },
+    {
+      "path": "ndk-patches/30/utmp.h.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "51932dd25f870de33ae79904aaf5317d413fb6f2",
+      "size": 530,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/51932dd25f870de33ae79904aaf5317d413fb6f2"
+    },
+    {
+      "path": "ndk-patches/langinfo.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "db996d16b255458d8b415205aac5f228efed5202",
+      "size": 4845,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/db996d16b255458d8b415205aac5f228efed5202"
+    },
+    {
+      "path": "ndk-patches/libintl.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "16eb25225d134330db075ef74d228efb75979a76",
+      "size": 1610,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/16eb25225d134330db075ef74d228efb75979a76"
+    },
+    {
+      "path": "packages/dtc/build.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0290c955fc66d55dfb2b2190929e2f5da15950ce",
+      "size": 664,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/0290c955fc66d55dfb2b2190929e2f5da15950ce"
+    },
+    {
+      "path": "packages/glib/build.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2c4816ee468d46dca4946632812f70371ac7d560",
+      "size": 6303,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/2c4816ee468d46dca4946632812f70371ac7d560"
+    },
+    {
+      "path": "packages/glib/gio-gdbusprivate.c.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "430bde99336446687827aa2e08125a78dc30bae9",
+      "size": 630,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/430bde99336446687827aa2e08125a78dc30bae9"
+    },
+    {
+      "path": "packages/glib/gio-gkeyfilesettingsbackend.c.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9de2bf083dea70939478f79f0274bb5ac15406e2",
+      "size": 396,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/9de2bf083dea70939478f79f0274bb5ac15406e2"
+    },
+    {
+      "path": "packages/glib/gio-gnetworking.h.in.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bcbca915ff03dfea9e148559a65025550eacf6e3",
+      "size": 309,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/bcbca915ff03dfea9e148559a65025550eacf6e3"
+    },
+    {
+      "path": "packages/glib/gio-gunixmounts.c.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "06256ec72fafea481c52e57f240d954088061c1d",
+      "size": 266,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/06256ec72fafea481c52e57f240d954088061c1d"
+    },
+    {
+      "path": "packages/glib/gio-xdgmime-xdgmime.c.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ecaf6ddf29c4b7d796a90e39f8d06ec52f0e28f8",
+      "size": 462,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/ecaf6ddf29c4b7d796a90e39f8d06ec52f0e28f8"
+    },
+    {
+      "path": "packages/glib/gir/GIRepository-3.0.xml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "40633084838a4287a9da5fcb28d7c5167e4b8006",
+      "size": 3157,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/40633084838a4287a9da5fcb28d7c5167e4b8006"
+    },
+    {
+      "path": "packages/glib/gir/GLib-2.0.xml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4ce3d8058e0f550753d386adb89a462a36951ea2",
+      "size": 24385,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/4ce3d8058e0f550753d386adb89a462a36951ea2"
+    },
+    {
+      "path": "packages/glib/gir/GLibUnix-2.0.xml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1ed70070a25f5d57d6bb294b658e46815ca3ae52",
+      "size": 112,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/1ed70070a25f5d57d6bb294b658e46815ca3ae52"
+    },
+    {
+      "path": "packages/glib/gir/GModule-2.0.xml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dd94b6a9a81d2938369fbc3ebb5ab239d5c15ff6",
+      "size": 116,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/dd94b6a9a81d2938369fbc3ebb5ab239d5c15ff6"
+    },
+    {
+      "path": "packages/glib/gir/GObject-2.0.xml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "af7ea5dd269240743f17fcd2fc93d2ff16c62975",
+      "size": 4647,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/af7ea5dd269240743f17fcd2fc93d2ff16c62975"
+    },
+    {
+      "path": "packages/glib/gir/Gio-2.0.xml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "be7d33b12f224f9f76eb3f94f615a9f0ad8a9735",
+      "size": 94448,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/be7d33b12f224f9f76eb3f94f615a9f0ad8a9735"
+    },
+    {
+      "path": "packages/glib/gir/GioUnix-2.0.xml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "15962bc3770a69ed2bd7251c4bba78af7b0e7084",
+      "size": 1768,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/15962bc3770a69ed2bd7251c4bba78af7b0e7084"
+    },
+    {
+      "path": "packages/glib/girepository-introspection-meson.build.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "96b3a8918dffc6d47ed1dce0d9685c728f776683",
+      "size": 824,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/96b3a8918dffc6d47ed1dce0d9685c728f776683"
+    },
+    {
+      "path": "packages/glib/glib-compile-schemas-remove-warns.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "39b01bcf4e0b413b76884a7f2395535e4fab5c28",
+      "size": 1220,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/39b01bcf4e0b413b76884a7f2395535e4fab5c28"
+    },
+    {
+      "path": "packages/glib/glib-compile-schemas.alpm.hook",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bbbe16fee0af1f8976b574939328b32049099ae4",
+      "size": 382,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/bbbe16fee0af1f8976b574939328b32049099ae4"
+    },
+    {
+      "path": "packages/glib/glib-cross.subpackage.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "05e01de1a0f6b2957a3dd6e9c63e4fade372ff2c",
+      "size": 156,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/05e01de1a0f6b2957a3dd6e9c63e4fade372ff2c"
+    },
+    {
+      "path": "packages/glib/glib-gcharset.c.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a2875c20837467422e2410660dcfd38069d3ad5d",
+      "size": 470,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/a2875c20837467422e2410660dcfd38069d3ad5d"
+    },
+    {
+      "path": "packages/glib/glib-gspawn.c.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4b64d6bf59d14b472de36c3f7b8c0a928797c68d",
+      "size": 515,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/4b64d6bf59d14b472de36c3f7b8c0a928797c68d"
+    },
+    {
+      "path": "packages/glib/glib-gthread-posix.c.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4e3f0965a2e75430ba3344f7e0079be84411d5d7",
+      "size": 221,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/4e3f0965a2e75430ba3344f7e0079be84411d5d7"
+    },
+    {
+      "path": "packages/glib/glib-gthreadprivate.h.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "733578a8327f10f236cbc41d109818148e778d8f",
+      "size": 1215,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/733578a8327f10f236cbc41d109818148e778d8f"
+    },
+    {
+      "path": "packages/glib/glib-gtimezone.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "baafcf979c78eb62fe24ef65342200bfe9d69a33",
+      "size": 5212,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/baafcf979c78eb62fe24ef65342200bfe9d69a33"
+    },
+    {
+      "path": "packages/glib/glib-gutils.c.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "876ceb97803decd467df07af6c8cb6642b1e1b10",
+      "size": 1444,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/876ceb97803decd467df07af6c8cb6642b1e1b10"
+    },
+    {
+      "path": "packages/glib/glib-no-ovverride-host-binary.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ae9698259d559698bc11d41ceae91ee17282de08",
+      "size": 382,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/ae9698259d559698bc11d41ceae91ee17282de08"
+    },
+    {
+      "path": "packages/glib/glib-tests-meson.build.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8e8b22ae6c7b8e4c1b22bcdec4f833e8ec49691f",
+      "size": 354,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/8e8b22ae6c7b8e4c1b22bcdec4f833e8ec49691f"
+    },
+    {
+      "path": "packages/glib/hooks/postinst.in",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "51db43b370b70ccd6a0a52daad1d44fd14a9a83b",
+      "size": 96,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/51db43b370b70ccd6a0a52daad1d44fd14a9a83b"
+    },
+    {
+      "path": "packages/glib/hooks/prerm.in",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "69dd3583985b9b88f1a9b103edb4a2083b4e923c",
+      "size": 91,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/69dd3583985b9b88f1a9b103edb4a2083b4e923c"
+    },
+    {
+      "path": "packages/glib/hooks/triggers.in",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a25d7d0ce65a6a181652dfa89ffda1add8a79426",
+      "size": 56,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/a25d7d0ce65a6a181652dfa89ffda1add8a79426"
+    },
+    {
+      "path": "packages/glib/meson.build.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b86044b91b2a9d54644f2074727eb95cbfbdc0ac",
+      "size": 3796,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/b86044b91b2a9d54644f2074727eb95cbfbdc0ac"
+    },
+    {
+      "path": "packages/libandroid-shmem/build.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1b0cb64a2273491377dea61c6035dfa672b3fecf",
+      "size": 583,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/1b0cb64a2273491377dea61c6035dfa672b3fecf"
+    },
+    {
+      "path": "packages/libandroid-support/build.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "71f45beabeb021f21ec172b0db002ae0aa926542",
+      "size": 1486,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/71f45beabeb021f21ec172b0db002ae0aa926542"
+    },
+    {
+      "path": "packages/libiconv/build.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5a5a2f8e1a7babe21c34f4d1d58434758cfb751c",
+      "size": 687,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/5a5a2f8e1a7babe21c34f4d1d58434758cfb751c"
+    },
+    {
+      "path": "packages/libiconv/iconv.subpackage.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "996d228514d31f6b16f2abd39a94c2d7201224cf",
+      "size": 119,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/996d228514d31f6b16f2abd39a94c2d7201224cf"
+    },
+    {
+      "path": "packages/libslirp/build.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e228d5d65bc5b4164b317d85ca8a6c456ad1da3c",
+      "size": 468,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/e228d5d65bc5b4164b317d85ca8a6c456ad1da3c"
+    },
+    {
+      "path": "packages/libslirp/resolvconf.patch",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "8c1457dd3ec511aedd6db536d8c2c8467dbe9044",
+      "size": 369,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/8c1457dd3ec511aedd6db536d8c2c8467dbe9044"
+    },
+    {
+      "path": "packages/libtalloc/build.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "814cb06bc6a5052b84012ce2bb99e8c9cec84ee8",
+      "size": 2224,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/814cb06bc6a5052b84012ce2bb99e8c9cec84ee8"
+    },
+    {
+      "path": "packages/pcre2/build.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3150b8d371bd865d978e222983bf058b42daa2bd",
+      "size": 1318,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/3150b8d371bd865d978e222983bf058b42daa2bd"
+    },
+    {
+      "path": "packages/pcre2/pcre2grep.subpackage.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "49d49ef84370d1a3ea6df82ff7820404d46506e2",
+      "size": 144,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/49d49ef84370d1a3ea6df82ff7820404d46506e2"
+    },
+    {
+      "path": "packages/proot/build.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "df450f92b36a9c3e7ec2f960ed8e45cb4d496a3b",
+      "size": 1268,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/df450f92b36a9c3e7ec2f960ed8e45cb4d496a3b"
+    },
+    {
+      "path": "packages/proot/termux-chroot",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "ce57067e01f6d6f53cb95ed7db789f7dabf10fe7",
+      "size": 3106,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/ce57067e01f6d6f53cb95ed7db789f7dabf10fe7"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0000-android-config-support.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "32152b18bd968d7ac4d141e7dc033f9ff31ee21b",
+      "size": 317,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/32152b18bd968d7ac4d141e7dc033f9ff31ee21b"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0001-fix-hardcoded-paths.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "04a294b576690aa39f359f4c9f02d89bc60135f4",
+      "size": 8444,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/04a294b576690aa39f359f4c9f02d89bc60135f4"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0002-fix-soundcard.h-location.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7c8e35b224f3b1a3b582aaec8d5de5950877d964",
+      "size": 287,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/7c8e35b224f3b1a3b582aaec8d5de5950877d964"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0003-fix-time_nsec-defs.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8f943f2e491063275792a1c53b07a315a025e673",
+      "size": 381,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/8f943f2e491063275792a1c53b07a315a025e673"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0004-add-missing-telldir-seekdir.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bcb1b8168e59a3742a5f5c01f9ed1c0f5c7f4345",
+      "size": 910,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/bcb1b8168e59a3742a5f5c01f9ed1c0f5c7f4345"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0005-add-missing-sigorset.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ed4a9a5526d4c4ecf0c08bb1bda37e3006dc753a",
+      "size": 785,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/ed4a9a5526d4c4ecf0c08bb1bda37e3006dc753a"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0006-fix-sem.h-location.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0eb971b2d5fe68aa0c09b68f8540341ad3995314",
+      "size": 231,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/0eb971b2d5fe68aa0c09b68f8540341ad3995314"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0007-fix-syscalls.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e12571916a81c4e4988ed7d39df05e7df130da89",
+      "size": 8358,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/e12571916a81c4e4988ed7d39df05e7df130da89"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0008-fix-struct-member-conflicts.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1aca197782cc19ca9e46da06c04c948a3954bcd0",
+      "size": 7469,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/1aca197782cc19ca9e46da06c04c948a3954bcd0"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0009-disable-glob.h-include.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c057ae071c3547c7b1fc5a0238c83ccb4030a7f9",
+      "size": 198,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/c057ae071c3547c7b1fc5a0238c83ccb4030a7f9"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0010-add-missing-arch_prctl.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "50fb2b88959aaaa9cf5304690f14dc60e83a7c93",
+      "size": 489,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/50fb2b88959aaaa9cf5304690f14dc60e83a7c93"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0011-mmap_min_addr-fallback.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1d7df916740117f5ad989f070bda5a755818b55a",
+      "size": 702,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/1d7df916740117f5ad989f070bda5a755818b55a"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0012-force-ucs2-little-endian.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8e364b42eac7ed1cac1aa4be99a91649609b5497",
+      "size": 742,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/8e364b42eac7ed1cac1aa4be99a91649609b5497"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0013-9pfs-dont-chmod-mapfile.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "137985321c10b65e6375a2d361eb64c9f745e71b",
+      "size": 262,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/137985321c10b65e6375a2d361eb64c9f745e71b"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0014-disable-signalfd.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c29c662eec431615c08e2c4231aeb4fca233322f",
+      "size": 467,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/c29c662eec431615c08e2c4231aeb4fca233322f"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0015-workaround-android-ndk-patch.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "26ae8b5143a3d4ab81f7c42849a7e5869246e77c",
+      "size": 608,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/26ae8b5143a3d4ab81f7c42849a7e5869246e77c"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0016-Add-workaround-for-tagged-pointers-on-Android-12.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f1f490629070281865292147a46090a21b47ee0d",
+      "size": 2062,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/f1f490629070281865292147a46090a21b47ee0d"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0017-shm_open.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9411831134835c1ca61419ae000401f9c1a9ef71",
+      "size": 2009,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/9411831134835c1ca61419ae000401f9c1a9ef71"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0018-libnfs-fix.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0851cb59d99c14bf89963328d5fe643cc29c8456",
+      "size": 1148,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/0851cb59d99c14bf89963328d5fe643cc29c8456"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0019-no-timespec_get.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "937eeaa3b4f5d69e26e9916c1b3f6818d9ff7e4a",
+      "size": 389,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/937eeaa3b4f5d69e26e9916c1b3f6818d9ff7e4a"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0020-mlock2-use-syscall.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6cf9f163b5edb0384b33dfa3d6ba7ea7cbfcfc57",
+      "size": 712,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/6cf9f163b5edb0384b33dfa3d6ba7ea7cbfcfc57"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0021-no-statx-on-android.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2d22951d2e7d9e9d2d60a7d223dc815d0f3b2026",
+      "size": 449,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/2d22951d2e7d9e9d2d60a7d223dc815d0f3b2026"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0022-android-no-setid-syscalls.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0056c73f3fd9d338f48bf85bfdbb001844aee09d",
+      "size": 1776,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/0056c73f3fd9d338f48bf85bfdbb001844aee09d"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/build.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "570062d5e12b6f9e46c88aac0a5909889e7aa4fa",
+      "size": 4081,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/570062d5e12b6f9e46c88aac0a5909889e7aa4fa"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/qemu-common.subpackage.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b279c4fc80b5aa122fa48e186e4eebbcfc401634",
+      "size": 685,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/b279c4fc80b5aa122fa48e186e4eebbcfc401634"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/qemu-system-aarch64-headless.subpackage.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0c36001299ebd6acdbf0b5b9fc677284065c90ee",
+      "size": 225,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/0c36001299ebd6acdbf0b5b9fc677284065c90ee"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/qemu-system-arm-headless.subpackage.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6602538b00ebeeaa0ce604b3c031d1c3b8301c1e",
+      "size": 217,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/6602538b00ebeeaa0ce604b3c031d1c3b8301c1e"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/qemu-system-i386-headless.subpackage.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b56333400523b2ff5cb1882dddc7de42a76afbe0",
+      "size": 219,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/b56333400523b2ff5cb1882dddc7de42a76afbe0"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/qemu-system-m68k-headless.subpackage.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8e21acc70bd9761e9b032235021a213fa902d5d5",
+      "size": 219,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/8e21acc70bd9761e9b032235021a213fa902d5d5"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/qemu-system-ppc-headless.subpackage.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "060b1d7e6cf826a11960000d627769baf73fb7fe",
+      "size": 217,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/060b1d7e6cf826a11960000d627769baf73fb7fe"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/qemu-system-ppc64-headless.subpackage.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "83bdde8045a903b6b9d3d3aa2332a071c4d86068",
+      "size": 221,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/83bdde8045a903b6b9d3d3aa2332a071c4d86068"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/qemu-system-riscv32-headless.subpackage.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5d10e9bc84a412497e24057d7b213d76ca6251fc",
+      "size": 225,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/5d10e9bc84a412497e24057d7b213d76ca6251fc"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/qemu-system-riscv64-headless.subpackage.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "829873032811a55f1e4e5d6192acb5f9daef52a1",
+      "size": 225,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/829873032811a55f1e4e5d6192acb5f9daef52a1"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/qemu-user-aarch64.subpackage.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d59c0d8d9a33163730060a4e1c025f795727061d",
+      "size": 212,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/d59c0d8d9a33163730060a4e1c025f795727061d"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/qemu-user-arm.subpackage.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eff92c3676d89237fb7e53f55b7f2f5e59181bac",
+      "size": 208,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/eff92c3676d89237fb7e53f55b7f2f5e59181bac"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/qemu-user-i386.subpackage.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8eaf1f2685b97d82e5c397925938faaacf7391ba",
+      "size": 209,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/8eaf1f2685b97d82e5c397925938faaacf7391ba"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/qemu-user-m68k.subpackage.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8e6261c072a7d98d4c7bb6c4394dec1d47731df1",
+      "size": 209,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/8e6261c072a7d98d4c7bb6c4394dec1d47731df1"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/qemu-user-ppc.subpackage.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ec7a2e04d25846ec185b677efad08edb1411ac0a",
+      "size": 208,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/ec7a2e04d25846ec185b677efad08edb1411ac0a"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/qemu-user-ppc64.subpackage.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "45323325dce15bf4d9a5566b903a737cccf59dd7",
+      "size": 210,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/45323325dce15bf4d9a5566b903a737cccf59dd7"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/qemu-user-riscv32.subpackage.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "15f8c161b117b54bd0cb1f1b0a301092beae95aa",
+      "size": 212,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/15f8c161b117b54bd0cb1f1b0a301092beae95aa"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/qemu-user-riscv64.subpackage.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "aa83b83c36f1b48b15b867481dcdf30ae6fa7f42",
+      "size": 212,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/aa83b83c36f1b48b15b867481dcdf30ae6fa7f42"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/qemu-user-x86-64.subpackage.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a2075e3151bae89a533d6ccefd6053b01d62460a",
+      "size": 293,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/a2075e3151bae89a533d6ccefd6053b01d62460a"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/qemu-utils.subpackage.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "78342f1b882cd1062c30008f003fdc8b82ac5403",
+      "size": 400,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/78342f1b882cd1062c30008f003fdc8b82ac5403"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/setjmp-aarch64/private-bionic_asm.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b97df5c9d8f277f6a8abcb1e538fce5dcedb46a1",
+      "size": 2958,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/b97df5c9d8f277f6a8abcb1e538fce5dcedb46a1"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/setjmp-aarch64/private-bionic_asm_arm64.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ffc7181447a9019e4202de1741b8a24c6b9721d2",
+      "size": 2988,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/ffc7181447a9019e4202de1741b8a24c6b9721d2"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/setjmp-aarch64/private-bionic_constants.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "09294b64a7ff1a71aa2b75b5258394e4984c3345",
+      "size": 1239,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/09294b64a7ff1a71aa2b75b5258394e4984c3345"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/setjmp-aarch64/setjmp.S",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f97bb254e603c804bf2be0a8eb30e3aa39a1c6f2",
+      "size": 8411,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/f97bb254e603c804bf2be0a8eb30e3aa39a1c6f2"
+    },
+    {
+      "path": "packages/zlib/build.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "03ee744e3d809e9fcb2eff76aab25fe9900e3be9",
+      "size": 986,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/03ee744e3d809e9fcb2eff76aab25fe9900e3be9"
+    },
+    {
+      "path": "packages/zlib/force-support-shared-library.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "21a4fd0b6b7d3aaa58649351c396210eea6afb77",
+      "size": 485,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/21a4fd0b6b7d3aaa58649351c396210eea6afb77"
+    },
+    {
+      "path": "scripts/Dockerfile",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "592609c87aeea91c15a089819c9c3d5f879eb2dd",
+      "size": 1827,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/592609c87aeea91c15a089819c9c3d5f879eb2dd"
+    },
+    {
+      "path": "scripts/Dockerfile.cgct",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "60f972d39907ef9ec7f7dfec961a041e6f693c97",
+      "size": 548,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/60f972d39907ef9ec7f7dfec961a041e6f693c97"
+    },
+    {
+      "path": "scripts/aptly_api.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "43a5fd18333dcd64a2fd41237e899f7e051546f3",
+      "size": 5685,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/43a5fd18333dcd64a2fd41237e899f7e051546f3"
+    },
+    {
+      "path": "scripts/big-pkgs.list",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9d00708bd15ae7b2a09f09ae79343a080f0c9fd5",
+      "size": 559,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/9d00708bd15ae7b2a09f09ae79343a080f0c9fd5"
+    },
+    {
+      "path": "scripts/bin/add-to-path.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "f185b0be972b988845ef1d138ef7570024b72720",
+      "size": 399,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/f185b0be972b988845ef1d138ef7570024b72720"
+    },
+    {
+      "path": "scripts/bin/apt-compare-versions",
+      "mode": "120000",
+      "type": "blob",
+      "sha": "00f20e6cf340ca1c7fb34e8cd72741a6aba3ef3f",
+      "size": 47,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/00f20e6cf340ca1c7fb34e8cd72741a6aba3ef3f"
+    },
+    {
+      "path": "scripts/bin/build-package-dry-run-simulation.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "b62b41ef175d1ecdd5544a7ce8ece0731f849fe5",
+      "size": 3065,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/b62b41ef175d1ecdd5544a7ce8ece0731f849fe5"
+    },
+    {
+      "path": "scripts/bin/check-auto-update",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "cbc7546571c9b6fc101c3e971dd737785e78619c",
+      "size": 8472,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/cbc7546571c9b6fc101c3e971dd737785e78619c"
+    },
+    {
+      "path": "scripts/bin/check-pie.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "eccb566abb2b72648649c5bc658f5f3e67b0f268",
+      "size": 290,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/eccb566abb2b72648649c5bc658f5f3e67b0f268"
+    },
+    {
+      "path": "scripts/bin/ldd",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "70f30cf84fb5c26f4fc2c4fab9ff0811d2bb1974",
+      "size": 59,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/70f30cf84fb5c26f4fc2c4fab9ff0811d2bb1974"
+    },
+    {
+      "path": "scripts/bin/revbump",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "84aa5c90e37fdfc77ee387738d4581effea440eb",
+      "size": 5401,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/84aa5c90e37fdfc77ee387738d4581effea440eb"
+    },
+    {
+      "path": "scripts/bin/test-buildorder-random",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "1669d42b1f8efc00e6cf9eb52c8a4280d2d48fc9",
+      "size": 1769,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/1669d42b1f8efc00e6cf9eb52c8a4280d2d48fc9"
+    },
+    {
+      "path": "scripts/bin/update-checksum",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "be6579a6bf8f7947d89be47d537df35f0ffa9531",
+      "size": 4603,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/be6579a6bf8f7947d89be47d537df35f0ffa9531"
+    },
+    {
+      "path": "scripts/bin/update-packages",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "f6fea276045cf28e71590e7f7ff98d7cf60084d1",
+      "size": 28710,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/f6fea276045cf28e71590e7f7ff98d7cf60084d1"
+    },
+    {
+      "path": "scripts/bin/validation",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "f12050ca7abb2f7622f647d0bbaf70b38a197d62",
+      "size": 7853,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/f12050ca7abb2f7622f647d0bbaf70b38a197d62"
+    },
+    {
+      "path": "scripts/bootstrap/01-termux-bootstrap-second-stage-fallback.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "445aad2afad5c1195c8f1cf5597c8d9f555e16e9",
+      "size": 1613,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/445aad2afad5c1195c8f1cf5597c8d9f555e16e9"
+    },
+    {
+      "path": "scripts/bootstrap/termux-bootstrap-second-stage.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "723993d6dc669cb8c3b39f0b62e9bcaff93f99f9",
+      "size": 17712,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/723993d6dc669cb8c3b39f0b62e9bcaff93f99f9"
+    },
+    {
+      "path": "scripts/build-bootstraps.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "ed771762bc7c91ee270ad0d69fe691e39026fbd7",
+      "size": 15664,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/ed771762bc7c91ee270ad0d69fe691e39026fbd7"
+    },
+    {
+      "path": "scripts/build/configure/termux_step_configure.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a5f63316c1deb582808bebd6d766089b26f4ff1c",
+      "size": 1338,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/a5f63316c1deb582808bebd6d766089b26f4ff1c"
+    },
+    {
+      "path": "scripts/build/configure/termux_step_configure_autotools.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "aaa75c36229f23421c4fd01a1a025b6a35b84060",
+      "size": 5043,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/aaa75c36229f23421c4fd01a1a025b6a35b84060"
+    },
+    {
+      "path": "scripts/build/configure/termux_step_configure_cabal.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e741645eb6a6aa4f49cb62b3de4e28029bef0a6c",
+      "size": 3162,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/e741645eb6a6aa4f49cb62b3de4e28029bef0a6c"
+    },
+    {
+      "path": "scripts/build/configure/termux_step_configure_cmake.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c5d6163111f731fe5a87e915f8b4d86aaaca13ea",
+      "size": 2552,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/c5d6163111f731fe5a87e915f8b4d86aaaca13ea"
+    },
+    {
+      "path": "scripts/build/configure/termux_step_configure_meson.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0706f37a84af88462ad4799488b06fa5553d0c94",
+      "size": 793,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/0706f37a84af88462ad4799488b06fa5553d0c94"
+    },
+    {
+      "path": "scripts/build/get_source/termux_download_src_archive.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a482df77c2446062c2a17777b6e5566e43217997",
+      "size": 602,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/a482df77c2446062c2a17777b6e5566e43217997"
+    },
+    {
+      "path": "scripts/build/get_source/termux_git_clone_src.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5be1fb25f2e3b30eec21aa749914d07f5af66f06",
+      "size": 3154,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/5be1fb25f2e3b30eec21aa749914d07f5af66f06"
+    },
+    {
+      "path": "scripts/build/get_source/termux_step_get_source.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "972524c1f772821ffee05d1cca6b32cce74e84e8",
+      "size": 707,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/972524c1f772821ffee05d1cca6b32cce74e84e8"
+    },
+    {
+      "path": "scripts/build/get_source/termux_unpack_src_archive.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ad72b3c58ddd794474a1a8885602e27e8e0ead49",
+      "size": 809,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/ad72b3c58ddd794474a1a8885602e27e8e0ead49"
+    },
+    {
+      "path": "scripts/build/setup/meson-libintl.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5b74a6be25b304d383a8c53b1e8794b9c4d14fff",
+      "size": 915,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/5b74a6be25b304d383a8c53b1e8794b9c4d14fff"
+    },
+    {
+      "path": "scripts/build/setup/meson-python.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "517a9cf4cc51b99ba203eef8ba95212926409fb7",
+      "size": 542,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/517a9cf4cc51b99ba203eef8ba95212926409fb7"
+    },
+    {
+      "path": "scripts/build/setup/meson-soversion.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8ad9e73b64de511570adbb9362cf289f2be5762f",
+      "size": 1217,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/8ad9e73b64de511570adbb9362cf289f2be5762f"
+    },
+    {
+      "path": "scripts/build/setup/python-crossenv-PYTHONPATH.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "877f7716191f9f3c1776d2fed62ca51a12595148",
+      "size": 1256,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/877f7716191f9f3c1776d2fed62ca51a12595148"
+    },
+    {
+      "path": "scripts/build/setup/python-crossenv-fix-shebang.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "170c98d5e3501999c0c7ae7c153049ca4c9ba699",
+      "size": 1086,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/170c98d5e3501999c0c7ae7c153049ca4c9ba699"
+    },
+    {
+      "path": "scripts/build/setup/python-crossenv-pip-android-api-level.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b495daa289cc6ccb56b65bbcd48ac3dcc49f8565",
+      "size": 2119,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/b495daa289cc6ccb56b65bbcd48ac3dcc49f8565"
+    },
+    {
+      "path": "scripts/build/setup/termux_setup_bpc.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "abb82fe471d6882688e2932fd2040fb137d930f9",
+      "size": 2645,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/abb82fe471d6882688e2932fd2040fb137d930f9"
+    },
+    {
+      "path": "scripts/build/setup/termux_setup_build_python.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "36568200d30e32fcc21cb2fc0024e1ae8665e4d6",
+      "size": 4375,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/36568200d30e32fcc21cb2fc0024e1ae8665e4d6"
+    },
+    {
+      "path": "scripts/build/setup/termux_setup_bun.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "25125f311ad18ec3505714814ea87286901ac6f5",
+      "size": 1333,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/25125f311ad18ec3505714814ea87286901ac6f5"
+    },
+    {
+      "path": "scripts/build/setup/termux_setup_cabal.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "426571aeb435d0bb74443a8622ec297eece9d37e",
+      "size": 2126,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/426571aeb435d0bb74443a8622ec297eece9d37e"
+    },
+    {
+      "path": "scripts/build/setup/termux_setup_capnp.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "17da22fedb041f2092d8f84f1a2f7b16790a8dd6",
+      "size": 2171,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/17da22fedb041f2092d8f84f1a2f7b16790a8dd6"
+    },
+    {
+      "path": "scripts/build/setup/termux_setup_cargo_c.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8dc7fd65515dad7545dea3f6abf28fc5d3e6f5f1",
+      "size": 1449,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/8dc7fd65515dad7545dea3f6abf28fc5d3e6f5f1"
+    },
+    {
+      "path": "scripts/build/setup/termux_setup_cmake.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "edeea0e27d62d0674a83f18c04e2fdc85983ce42",
+      "size": 1912,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/edeea0e27d62d0674a83f18c04e2fdc85983ce42"
+    },
+    {
+      "path": "scripts/build/setup/termux_setup_crystal.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1aee008a8595b6edf282e772b37b1a88298b3d3c",
+      "size": 1511,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/1aee008a8595b6edf282e772b37b1a88298b3d3c"
+    },
+    {
+      "path": "scripts/build/setup/termux_setup_dotnet.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5d261627ea2a695414ea405b9c4273aa4e7a7855",
+      "size": 4283,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/5d261627ea2a695414ea405b9c4273aa4e7a7855"
+    },
+    {
+      "path": "scripts/build/setup/termux_setup_electron.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d62e8244450a20043825a8f7927ff7ba50836b0b",
+      "size": 1752,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/d62e8244450a20043825a8f7927ff7ba50836b0b"
+    },
+    {
+      "path": "scripts/build/setup/termux_setup_flang.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bd877aa175226693493f526bba304d42fba07e3b",
+      "size": 4010,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/bd877aa175226693493f526bba304d42fba07e3b"
+    },
+    {
+      "path": "scripts/build/setup/termux_setup_ghc.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a34ec14450819f66113060d0356581ad3673ebc2",
+      "size": 2654,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/a34ec14450819f66113060d0356581ad3673ebc2"
+    },
+    {
+      "path": "scripts/build/setup/termux_setup_ghc_iserv.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6112999ac125fbc47065e20c5965b0dcc887ca30",
+      "size": 882,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/6112999ac125fbc47065e20c5965b0dcc887ca30"
+    },
+    {
+      "path": "scripts/build/setup/termux_setup_gir.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "030df5e5def18ce367f421b4b4ab02d07e8fc54a",
+      "size": 4323,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/030df5e5def18ce367f421b4b4ab02d07e8fc54a"
+    },
+    {
+      "path": "scripts/build/setup/termux_setup_gn.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ed27fa91b1c0439166f64a40c80a428114d58e57",
+      "size": 2142,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/ed27fa91b1c0439166f64a40c80a428114d58e57"
+    },
+    {
+      "path": "scripts/build/setup/termux_setup_golang.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "55f2d2a5a09cecc3b9da5ddd060fab3373bdd8a3",
+      "size": 2224,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/55f2d2a5a09cecc3b9da5ddd060fab3373bdd8a3"
+    },
+    {
+      "path": "scripts/build/setup/termux_setup_ldc.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "356b6345a0c56bf0a8c19f941a19b409ff4a43c4",
+      "size": 4080,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/356b6345a0c56bf0a8c19f941a19b409ff4a43c4"
+    },
+    {
+      "path": "scripts/build/setup/termux_setup_meson.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e86b0c6bfe0aed1a0ffa687cd650e527fc671d90",
+      "size": 4045,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/e86b0c6bfe0aed1a0ffa687cd650e527fc671d90"
+    },
+    {
+      "path": "scripts/build/setup/termux_setup_nim.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7585289f6a7acd4ad67cc21dc78165bfe5bd9414",
+      "size": 1162,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/7585289f6a7acd4ad67cc21dc78165bfe5bd9414"
+    },
+    {
+      "path": "scripts/build/setup/termux_setup_ninja.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "276e7eec5dc325119226826bb215d67175d863c4",
+      "size": 1549,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/276e7eec5dc325119226826bb215d67175d863c4"
+    },
+    {
+      "path": "scripts/build/setup/termux_setup_no_integrated_as.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5c316d376293837833933e52dfdb8dedd7530cbb",
+      "size": 1545,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/5c316d376293837833933e52dfdb8dedd7530cbb"
+    },
+    {
+      "path": "scripts/build/setup/termux_setup_nodejs.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8bacf213853bfa8e280672b11c12c5660a2fbe0f",
+      "size": 2046,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/8bacf213853bfa8e280672b11c12c5660a2fbe0f"
+    },
+    {
+      "path": "scripts/build/setup/termux_setup_pkg_config_wrapper.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "53af958b5458b0569df7a408b983082881d63003",
+      "size": 1041,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/53af958b5458b0569df7a408b983082881d63003"
+    },
+    {
+      "path": "scripts/build/setup/termux_setup_proot.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "139a0b3f53234fc9853d3ac399a7ca578d858b40",
+      "size": 2009,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/139a0b3f53234fc9853d3ac399a7ca578d858b40"
+    },
+    {
+      "path": "scripts/build/setup/termux_setup_protobuf.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b7a34da0bb9864e74a0b42114f8d990f3d341fc7",
+      "size": 1143,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/b7a34da0bb9864e74a0b42114f8d990f3d341fc7"
+    },
+    {
+      "path": "scripts/build/setup/termux_setup_python_pip.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bb6b39c3bd417765af58e8a875d3937c06fa0d94",
+      "size": 3685,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/bb6b39c3bd417765af58e8a875d3937c06fa0d94"
+    },
+    {
+      "path": "scripts/build/setup/termux_setup_rust.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "845f2efed72039d802fc823e78d5ef9a4c8d1373",
+      "size": 1373,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/845f2efed72039d802fc823e78d5ef9a4c8d1373"
+    },
+    {
+      "path": "scripts/build/setup/termux_setup_swift.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8b366a6aa74d500a419ba26557f94eda1d94e8a0",
+      "size": 2523,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/8b366a6aa74d500a419ba26557f94eda1d94e8a0"
+    },
+    {
+      "path": "scripts/build/setup/termux_setup_treesitter.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bf5305e30436ae8b247ef4cf7ecd98091dff5710",
+      "size": 2426,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/bf5305e30436ae8b247ef4cf7ecd98091dff5710"
+    },
+    {
+      "path": "scripts/build/setup/termux_setup_xmake.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c266328d04ec8f4685519564760e2c0f95577511",
+      "size": 2288,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/c266328d04ec8f4685519564760e2c0f95577511"
+    },
+    {
+      "path": "scripts/build/setup/termux_setup_zig.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f4f7ed5cebc49ee14059fadc4b8fe8be38cd9f80",
+      "size": 4036,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/f4f7ed5cebc49ee14059fadc4b8fe8be38cd9f80"
+    },
+    {
+      "path": "scripts/build/termux_create_debian_subpackages.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5a04e3128b8e3638184d9c93df823dd680025933",
+      "size": 7958,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/5a04e3128b8e3638184d9c93df823dd680025933"
+    },
+    {
+      "path": "scripts/build/termux_create_pacman_subpackages.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f04b4e517be045cce4f3cd0c3a8f97ee8c0d0911",
+      "size": 9944,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/f04b4e517be045cce4f3cd0c3a8f97ee8c0d0911"
+    },
+    {
+      "path": "scripts/build/termux_download.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "b3205cd3da199d2a5b0c16ccf892a75289d93592",
+      "size": 2990,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/b3205cd3da199d2a5b0c16ccf892a75289d93592"
+    },
+    {
+      "path": "scripts/build/termux_download_deb_pac.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "3b3ec73a684c59bf74943d2cdd08d744bea95fce",
+      "size": 6555,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/3b3ec73a684c59bf74943d2cdd08d744bea95fce"
+    },
+    {
+      "path": "scripts/build/termux_download_ubuntu_packages.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "f239647421979157ecb9696df9d359fe95eb8446",
+      "size": 2658,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/f239647421979157ecb9696df9d359fe95eb8446"
+    },
+    {
+      "path": "scripts/build/termux_error_exit.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "43e807835c69e32587c98511ca3787f9561a14ec",
+      "size": 163,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/43e807835c69e32587c98511ca3787f9561a14ec"
+    },
+    {
+      "path": "scripts/build/termux_extract_dep_info.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "f603d17e749f42d26bfa1aee0b99be367cb6e4bf",
+      "size": 1749,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/f603d17e749f42d26bfa1aee0b99be367cb6e4bf"
+    },
+    {
+      "path": "scripts/build/termux_get_repo_files.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fb32c59ef3c73a31f981a5881b2a02254978989a",
+      "size": 3648,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/fb32c59ef3c73a31f981a5881b2a02254978989a"
+    },
+    {
+      "path": "scripts/build/termux_step_cleanup_packages.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ccce8779dc0c0d7451184718933ebbddd54c8e87",
+      "size": 1317,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/ccce8779dc0c0d7451184718933ebbddd54c8e87"
+    },
+    {
+      "path": "scripts/build/termux_step_copy_into_massagedir.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "888ac35203d6b3df1e7030e7230b2120f57604ad",
+      "size": 336,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/888ac35203d6b3df1e7030e7230b2120f57604ad"
+    },
+    {
+      "path": "scripts/build/termux_step_create_alternatives.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "75954c0c9ba9decdc94af738989d3713c917634d",
+      "size": 5813,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/75954c0c9ba9decdc94af738989d3713c917634d"
+    },
+    {
+      "path": "scripts/build/termux_step_create_debian_package.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5ff5400eb3b1f6268ba455d5d08a605b9d66f174",
+      "size": 4191,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/5ff5400eb3b1f6268ba455d5d08a605b9d66f174"
+    },
+    {
+      "path": "scripts/build/termux_step_create_debscripts.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c9e6080dbb34b757ffae621560efa65ea149e6f3",
+      "size": 796,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/c9e6080dbb34b757ffae621560efa65ea149e6f3"
+    },
+    {
+      "path": "scripts/build/termux_step_create_pacman_install_hook.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "99c905a85cbab74bdf3d3affb920a7fec50cec7c",
+      "size": 1201,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/99c905a85cbab74bdf3d3affb920a7fec50cec7c"
+    },
+    {
+      "path": "scripts/build/termux_step_create_pacman_package.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0b4cf59e9d4f54e01d76e231311ce350a7e0b275",
+      "size": 6026,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/0b4cf59e9d4f54e01d76e231311ce350a7e0b275"
+    },
+    {
+      "path": "scripts/build/termux_step_create_python_debscripts.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f60a0dc6af7e4bc3314edcf896d48a3348901621",
+      "size": 6915,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/f60a0dc6af7e4bc3314edcf896d48a3348901621"
+    },
+    {
+      "path": "scripts/build/termux_step_create_subpkg_debscripts.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "52c549a59fb784cfe14a548b09e4ec5639153951",
+      "size": 53,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/52c549a59fb784cfe14a548b09e4ec5639153951"
+    },
+    {
+      "path": "scripts/build/termux_step_create_timestamp_file.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "02a8097010ac0d9ffd419b65b189c8876da040fb",
+      "size": 431,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/02a8097010ac0d9ffd419b65b189c8876da040fb"
+    },
+    {
+      "path": "scripts/build/termux_step_elf_cleaner.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cba8bbdcb1510d75dee7447941de318fd5a94b9d",
+      "size": 448,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/cba8bbdcb1510d75dee7447941de318fd5a94b9d"
+    },
+    {
+      "path": "scripts/build/termux_step_finish_build.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "065314079ddb0c4b31bd0d3c8e98a93c11c81c15",
+      "size": 517,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/065314079ddb0c4b31bd0d3c8e98a93c11c81c15"
+    },
+    {
+      "path": "scripts/build/termux_step_get_dependencies.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "004a3d0b4deda0bb2ce486c0f9f3df4c75f03261",
+      "size": 6552,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/004a3d0b4deda0bb2ce486c0f9f3df4c75f03261"
+    },
+    {
+      "path": "scripts/build/termux_step_get_dependencies_python.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7c6f0b4f1c110a7b1858c0bc54ccf46524982bc2",
+      "size": 1757,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/7c6f0b4f1c110a7b1858c0bc54ccf46524982bc2"
+    },
+    {
+      "path": "scripts/build/termux_step_handle_buildarch.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ef3b36a6d598f83caa1889b573dd2eb56733f20a",
+      "size": 1378,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/ef3b36a6d598f83caa1889b573dd2eb56733f20a"
+    },
+    {
+      "path": "scripts/build/termux_step_handle_host_build.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b011841cfa38414fe4c0b2d83880f65db1147fdc",
+      "size": 686,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/b011841cfa38414fe4c0b2d83880f65db1147fdc"
+    },
+    {
+      "path": "scripts/build/termux_step_host_build.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "09a6d4a8c87d2262587f6ee1b42e3b4abe8979da",
+      "size": 144,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/09a6d4a8c87d2262587f6ee1b42e3b4abe8979da"
+    },
+    {
+      "path": "scripts/build/termux_step_install_license.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f96ef3c2d04127ce23d803a2ff02f7949d467dc6",
+      "size": 5273,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/f96ef3c2d04127ce23d803a2ff02f7949d467dc6"
+    },
+    {
+      "path": "scripts/build/termux_step_install_pacman_hooks.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5027af6d365a7270fe429da928238d384487db72",
+      "size": 1040,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/5027af6d365a7270fe429da928238d384487db72"
+    },
+    {
+      "path": "scripts/build/termux_step_install_service_scripts.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "890e23fbd4c29b53ef15fc8ddb2e068efc813f35",
+      "size": 1901,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/890e23fbd4c29b53ef15fc8ddb2e068efc813f35"
+    },
+    {
+      "path": "scripts/build/termux_step_make.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "36f44a70f461d05f82e9878535f2294527ef3ab2",
+      "size": 877,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/36f44a70f461d05f82e9878535f2294527ef3ab2"
+    },
+    {
+      "path": "scripts/build/termux_step_make_install.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eb85dade8d5f1935877592348672fe1dfee34547",
+      "size": 1802,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/eb85dade8d5f1935877592348672fe1dfee34547"
+    },
+    {
+      "path": "scripts/build/termux_step_massage.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c27aa587c1b9f65bbc47fb1940c83a9ce7afda15",
+      "size": 18846,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/c27aa587c1b9f65bbc47fb1940c83a9ce7afda15"
+    },
+    {
+      "path": "scripts/build/termux_step_override_config_scripts.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "31eeea7a1b04af84ddc0d6572f7bcff72a82166e",
+      "size": 2989,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/31eeea7a1b04af84ddc0d6572f7bcff72a82166e"
+    },
+    {
+      "path": "scripts/build/termux_step_patch_package.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8d114c8e818419a9d24dd7b08b0c72a71b1e22f0",
+      "size": 1678,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/8d114c8e818419a9d24dd7b08b0c72a71b1e22f0"
+    },
+    {
+      "path": "scripts/build/termux_step_replace_guess_scripts.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f54d855c2286671da28b8d7e8cbfff9e977e8c8e",
+      "size": 666,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/f54d855c2286671da28b8d7e8cbfff9e977e8c8e"
+    },
+    {
+      "path": "scripts/build/termux_step_setup_build_folders.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "32fd42ba6eb59e41bf45ac343e05d88fc79a429c",
+      "size": 2790,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/32fd42ba6eb59e41bf45ac343e05d88fc79a429c"
+    },
+    {
+      "path": "scripts/build/termux_step_setup_cgct_environment.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4b3f9e9e9a05b18d8ba7898707ee2b3692a49610",
+      "size": 4261,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/4b3f9e9e9a05b18d8ba7898707ee2b3692a49610"
+    },
+    {
+      "path": "scripts/build/termux_step_setup_toolchain.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ac23897964a3a5adf6daf26c8da094bb97bf4f55",
+      "size": 1297,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/ac23897964a3a5adf6daf26c8da094bb97bf4f55"
+    },
+    {
+      "path": "scripts/build/termux_step_setup_variables.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ac15406648cbdc80c073faf4c9c94278959b2b18",
+      "size": 11263,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/ac15406648cbdc80c073faf4c9c94278959b2b18"
+    },
+    {
+      "path": "scripts/build/termux_step_start_build.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e392f6457c02f78b646663de629617f7cad6a7d4",
+      "size": 6902,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/e392f6457c02f78b646663de629617f7cad6a7d4"
+    },
+    {
+      "path": "scripts/build/termux_step_strip_elf_symbols.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d51686712f4b416858d14739dac2ced2533939c3",
+      "size": 596,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/d51686712f4b416858d14739dac2ced2533939c3"
+    },
+    {
+      "path": "scripts/build/toolchain/termux_setup_toolchain_23c.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2ebb37d3aa042872efb4b0181d043da222407274",
+      "size": 9303,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/2ebb37d3aa042872efb4b0181d043da222407274"
+    },
+    {
+      "path": "scripts/build/toolchain/termux_setup_toolchain_30.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b2df6ffb8d12f90d2fc710cc6c49053eb63914a3",
+      "size": 9814,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/b2df6ffb8d12f90d2fc710cc6c49053eb63914a3"
+    },
+    {
+      "path": "scripts/build/toolchain/termux_setup_toolchain_gnu.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7288e37f53c0017631a03259eb657a120d20ed42",
+      "size": 3956,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/7288e37f53c0017631a03259eb657a120d20ed42"
+    },
+    {
+      "path": "scripts/buildorder.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "baee77f7d1be34be77d1e1ca6f0dcb9a3f88b120",
+      "size": 17812,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/baee77f7d1be34be77d1e1ca6f0dcb9a3f88b120"
+    },
+    {
+      "path": "scripts/check-built-packages.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "61bc066548b1cc5b7e7b3716f9584a892a47eb06",
+      "size": 1271,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/61bc066548b1cc5b7e7b3716f9584a892a47eb06"
+    },
+    {
+      "path": "scripts/check-repository-health.js",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "44111d85913e000a8ac390beb89b980070a0d0ec",
+      "size": 13304,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/44111d85913e000a8ac390beb89b980070a0d0ec"
+    },
+    {
+      "path": "scripts/check-versions.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "359ee2767984e27c36eb36d9f87abf44244e7469",
+      "size": 472,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/359ee2767984e27c36eb36d9f87abf44244e7469"
+    },
+    {
+      "path": "scripts/config.guess",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "a9d01fde461761d5843d56cb11e1a7156ddfe977",
+      "size": 50850,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/a9d01fde461761d5843d56cb11e1a7156ddfe977"
+    },
+    {
+      "path": "scripts/config.sub",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "3d35cde174de9cd9788e4bff9b5391c1b06a2fbe",
+      "size": 39943,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/3d35cde174de9cd9788e4bff9b5391c1b06a2fbe"
+    },
+    {
+      "path": "scripts/free-space.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "204667272184f547fde916678f77564ecb783b2b",
+      "size": 1711,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/204667272184f547fde916678f77564ecb783b2b"
+    },
+    {
+      "path": "scripts/generate-apt-packages-list.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "496c404be87683846e40771aa160b91e3c0ca9da",
+      "size": 3547,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/496c404be87683846e40771aa160b91e3c0ca9da"
+    },
+    {
+      "path": "scripts/generate-bootstraps.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "825f2a886efb045b369c2ab59ee843cad9a76d1d",
+      "size": 17773,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/825f2a886efb045b369c2ab59ee843cad9a76d1d"
+    },
+    {
+      "path": "scripts/get_hash_from_file.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "aaa2a9219c5efffdc0f759dcf14f5bb013c8e313",
+      "size": 2286,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/aaa2a9219c5efffdc0f759dcf14f5bb013c8e313"
+    },
+    {
+      "path": "scripts/libc.map.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b0633eb32feabe48f2e1575184a69e423626913f",
+      "size": 38678,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/b0633eb32feabe48f2e1575184a69e423626913f"
+    },
+    {
+      "path": "scripts/libdl.map.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a3bffcb2ff55d15372e5aee9299af45122808131",
+      "size": 1169,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/a3bffcb2ff55d15372e5aee9299af45122808131"
+    },
+    {
+      "path": "scripts/libm.map.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b9a0db23a6d93dd5e457602647a7f3a73241773a",
+      "size": 4751,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/b9a0db23a6d93dd5e457602647a7f3a73241773a"
+    },
+    {
+      "path": "scripts/lint-packages.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "54d3a0342599d36b38be09f2a6e6a221e63d54a6",
+      "size": 25347,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/54d3a0342599d36b38be09f2a6e6a221e63d54a6"
+    },
+    {
+      "path": "scripts/linux-kernel-signing-keys.gpg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2eb5081a374f9ed3aedc910c00aa87449bee2df2",
+      "size": 4881,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/2eb5081a374f9ed3aedc910c00aa87449bee2df2"
+    },
+    {
+      "path": "scripts/list-packages.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "1ff8665ac62a7eb08fe52dadf111c8c2e6a14046",
+      "size": 304,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/1ff8665ac62a7eb08fe52dadf111c8c2e6a14046"
+    },
+    {
+      "path": "scripts/list-versions.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "650802c2a16366b43384c65bf2a88310a4cf852a",
+      "size": 487,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/650802c2a16366b43384c65bf2a88310a4cf852a"
+    },
+    {
+      "path": "scripts/llvm-snapshot.gpg.key",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "aa6b105aa3d7154b78a7a9c5fac5e0ed2da82802",
+      "size": 3145,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/aa6b105aa3d7154b78a7a9c5fac5e0ed2da82802"
+    },
+    {
+      "path": "scripts/profile-relaxed.apparmor",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "94fb48c21b9728e10177933c0b9a18bc2b5490f6",
+      "size": 1786,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/94fb48c21b9728e10177933c0b9a18bc2b5490f6"
+    },
+    {
+      "path": "scripts/profile-restricted.apparmor",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "430aeecd0e9348a76c428c5814c9a13fb197e912",
+      "size": 2434,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/430aeecd0e9348a76c428c5814c9a13fb197e912"
+    },
+    {
+      "path": "scripts/profile.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2cd8e6a6d22a423efd2731d89e058519dc6999fc",
+      "size": 20395,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/2cd8e6a6d22a423efd2731d89e058519dc6999fc"
+    },
+    {
+      "path": "scripts/properties.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "53b8797bb75e72ccd6724745932a76b9dfd8e531",
+      "size": 92424,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/53b8797bb75e72ccd6724745932a76b9dfd8e531"
+    },
+    {
+      "path": "scripts/run-docker.ps1",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dcfd59c19f402edb0840809d8dda7ca6aa3c4948",
+      "size": 950,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/dcfd59c19f402edb0840809d8dda7ca6aa3c4948"
+    },
+    {
+      "path": "scripts/run-docker.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "a20a22e2c53227d451411a54a3a6e39d03809634",
+      "size": 9066,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/a20a22e2c53227d451411a54a3a6e39d03809634"
+    },
+    {
+      "path": "scripts/setup-android-sdk.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "ea4c761ffc088af647125cba2ca0504bfe5e7f1d",
+      "size": 2638,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/ea4c761ffc088af647125cba2ca0504bfe5e7f1d"
+    },
+    {
+      "path": "scripts/setup-archlinux.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "d8109b18d4de5603f67dfb17f99171787e99fc34",
+      "size": 2403,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/d8109b18d4de5603f67dfb17f99171787e99fc34"
+    },
+    {
+      "path": "scripts/setup-cgct.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "7aa7d568b4e187453f1a62df69a05e4a34100253",
+      "size": 2629,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/7aa7d568b4e187453f1a62df69a05e4a34100253"
+    },
+    {
+      "path": "scripts/setup-offline-bundle.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "3714cac4cc0acbfd1eb93dd12926e6859895a302",
+      "size": 4197,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/3714cac4cc0acbfd1eb93dd12926e6859895a302"
+    },
+    {
+      "path": "scripts/setup-termux-glibc.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "fd3d51326ba8f5dc321f200cc7dc505feaa2e5db",
+      "size": 704,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/fd3d51326ba8f5dc321f200cc7dc505feaa2e5db"
+    },
+    {
+      "path": "scripts/setup-termux.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "b1a0c7b6e6dd47640a896b2c0e3e0b1f38176b9f",
+      "size": 3505,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/b1a0c7b6e6dd47640a896b2c0e3e0b1f38176b9f"
+    },
+    {
+      "path": "scripts/setup-ubuntu.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "8989b435ad3a54252db97e43d0767e6701d8571f",
+      "size": 10241,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/8989b435ad3a54252db97e43d0767e6701d8571f"
+    },
+    {
+      "path": "scripts/test-runner.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "85a9cda0f9d274fdf061d6d7042df0631f3eec2a",
+      "size": 806,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/85a9cda0f9d274fdf061d6d7042df0631f3eec2a"
+    },
+    {
+      "path": "scripts/update-docker.ps1",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e0009fc994de560f3c768f928cf3a73d9a2085c7",
+      "size": 731,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/e0009fc994de560f3c768f928cf3a73d9a2085c7"
+    },
+    {
+      "path": "scripts/update-docker.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "0cc246aab51e5a4a552efa5926efc51b9bf6b992",
+      "size": 502,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/0cc246aab51e5a4a552efa5926efc51b9bf6b992"
+    },
+    {
+      "path": "scripts/updates/api/dump-repology-data",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "d08db9b4fa13b64afec5439192872d16df03159d",
+      "size": 4927,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/d08db9b4fa13b64afec5439192872d16df03159d"
+    },
+    {
+      "path": "scripts/updates/api/termux_github_api_get_tag.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a5c583c64b79e2de29b088e12f1d2df8e975c0e9",
+      "size": 4173,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/a5c583c64b79e2de29b088e12f1d2df8e975c0e9"
+    },
+    {
+      "path": "scripts/updates/api/termux_gitlab_api_get_tag.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2a08a8bb8644b5519180f292728279da2b52d3d6",
+      "size": 3732,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/2a08a8bb8644b5519180f292728279da2b52d3d6"
+    },
+    {
+      "path": "scripts/updates/api/termux_repology_api_get_latest_version.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5e3ed576ed54b69a8d4b5111f02e6fbc89de6667",
+      "size": 1372,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/5e3ed576ed54b69a8d4b5111f02e6fbc89de6667"
+    },
+    {
+      "path": "scripts/updates/internal/termux_github_auto_update.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a0dffe3b612870c36a8940481c92a87034028758",
+      "size": 328,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/a0dffe3b612870c36a8940481c92a87034028758"
+    },
+    {
+      "path": "scripts/updates/internal/termux_github_graphql.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0f0227cb5d4084eb78872969d193592b453e76f3",
+      "size": 5005,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/0f0227cb5d4084eb78872969d193592b453e76f3"
+    },
+    {
+      "path": "scripts/updates/internal/termux_gitlab_auto_update.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "82b3c00d36dcf860a13acbe05003984de1448107",
+      "size": 335,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/82b3c00d36dcf860a13acbe05003984de1448107"
+    },
+    {
+      "path": "scripts/updates/internal/termux_repology_auto_update.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "107f2a0770883db932be0a8fda94df527f9d6b0c",
+      "size": 534,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/107f2a0770883db932be0a8fda94df527f9d6b0c"
+    },
+    {
+      "path": "scripts/updates/termux_pkg_auto_update.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9e29f7cf0c7569d36ef85c418a9bf80ac75fd9ae",
+      "size": 2226,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/9e29f7cf0c7569d36ef85c418a9bf80ac75fd9ae"
+    },
+    {
+      "path": "scripts/updates/utils/termux_pkg_is_update_needed.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "d59ca8e2fd3d128bba1f91b95e2cf434b1c4b360",
+      "size": 2539,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/d59ca8e2fd3d128bba1f91b95e2cf434b1c4b360"
+    },
+    {
+      "path": "scripts/updates/utils/termux_pkg_upgrade_version.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "c76297c06759bc65d5ee6ce30cea6e578823be50",
+      "size": 7265,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/c76297c06759bc65d5ee6ce30cea6e578823be50"
+    },
+    {
+      "path": "scripts/utils/docker/docker.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0f9d7ee878811ba5d3c60130b4f4dac3f3d525e4",
+      "size": 3974,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/0f9d7ee878811ba5d3c60130b4f4dac3f3d525e4"
+    },
+    {
+      "path": "scripts/utils/termux/package/termux_package.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "31f249c8bcb35e176754a1ed12e57ead0e7d0aac",
+      "size": 3292,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/31f249c8bcb35e176754a1ed12e57ead0e7d0aac"
+    },
+    {
+      "path": "scripts/utils/termux_audit_published_conflicts.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "e33aa85cbeba05bea0fa341d4d851575646c8a34",
+      "size": 3791,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/e33aa85cbeba05bea0fa341d4d851575646c8a34"
+    },
+    {
+      "path": "scripts/utils/termux_check_file_conflicts.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "f145745a20802a91d88f28d9a50802e642620525",
+      "size": 12078,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/f145745a20802a91d88f28d9a50802e642620525"
+    },
+    {
+      "path": "scripts/utils/termux_report_published_conflicts.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "830ed476b46b44703e9da0f4647ae844718f617d",
+      "size": 2749,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/830ed476b46b44703e9da0f4647ae844718f617d"
+    },
+    {
+      "path": "scripts/utils/termux_reuse_pr_build_artifacts.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "24e404749e9b3cca122ab0c6e61b882b88af5b70",
+      "size": 12852,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/24e404749e9b3cca122ab0c6e61b882b88af5b70"
+    }
+  ]
+}

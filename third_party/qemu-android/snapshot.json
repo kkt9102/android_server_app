@@ -1,0 +1,230 @@
+{
+  "repository": "https://github.com/termux/termux-packages",
+  "git_tree": "8ba6bcb5876aa28b7ad81c9150fac9bb10f0cc7c",
+  "files": [
+    {
+      "path": "packages/qemu-system-x86-64-headless/0000-android-config-support.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "32152b18bd968d7ac4d141e7dc033f9ff31ee21b",
+      "size": 317,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/32152b18bd968d7ac4d141e7dc033f9ff31ee21b"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0001-fix-hardcoded-paths.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "04a294b576690aa39f359f4c9f02d89bc60135f4",
+      "size": 8444,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/04a294b576690aa39f359f4c9f02d89bc60135f4"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0002-fix-soundcard.h-location.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7c8e35b224f3b1a3b582aaec8d5de5950877d964",
+      "size": 287,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/7c8e35b224f3b1a3b582aaec8d5de5950877d964"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0003-fix-time_nsec-defs.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8f943f2e491063275792a1c53b07a315a025e673",
+      "size": 381,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/8f943f2e491063275792a1c53b07a315a025e673"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0004-add-missing-telldir-seekdir.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bcb1b8168e59a3742a5f5c01f9ed1c0f5c7f4345",
+      "size": 910,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/bcb1b8168e59a3742a5f5c01f9ed1c0f5c7f4345"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0005-add-missing-sigorset.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ed4a9a5526d4c4ecf0c08bb1bda37e3006dc753a",
+      "size": 785,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/ed4a9a5526d4c4ecf0c08bb1bda37e3006dc753a"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0006-fix-sem.h-location.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0eb971b2d5fe68aa0c09b68f8540341ad3995314",
+      "size": 231,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/0eb971b2d5fe68aa0c09b68f8540341ad3995314"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0007-fix-syscalls.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e12571916a81c4e4988ed7d39df05e7df130da89",
+      "size": 8358,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/e12571916a81c4e4988ed7d39df05e7df130da89"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0008-fix-struct-member-conflicts.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1aca197782cc19ca9e46da06c04c948a3954bcd0",
+      "size": 7469,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/1aca197782cc19ca9e46da06c04c948a3954bcd0"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0009-disable-glob.h-include.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c057ae071c3547c7b1fc5a0238c83ccb4030a7f9",
+      "size": 198,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/c057ae071c3547c7b1fc5a0238c83ccb4030a7f9"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0010-add-missing-arch_prctl.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "50fb2b88959aaaa9cf5304690f14dc60e83a7c93",
+      "size": 489,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/50fb2b88959aaaa9cf5304690f14dc60e83a7c93"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0011-mmap_min_addr-fallback.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1d7df916740117f5ad989f070bda5a755818b55a",
+      "size": 702,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/1d7df916740117f5ad989f070bda5a755818b55a"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0012-force-ucs2-little-endian.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8e364b42eac7ed1cac1aa4be99a91649609b5497",
+      "size": 742,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/8e364b42eac7ed1cac1aa4be99a91649609b5497"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0013-9pfs-dont-chmod-mapfile.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "137985321c10b65e6375a2d361eb64c9f745e71b",
+      "size": 262,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/137985321c10b65e6375a2d361eb64c9f745e71b"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0014-disable-signalfd.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c29c662eec431615c08e2c4231aeb4fca233322f",
+      "size": 467,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/c29c662eec431615c08e2c4231aeb4fca233322f"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0015-workaround-android-ndk-patch.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "26ae8b5143a3d4ab81f7c42849a7e5869246e77c",
+      "size": 608,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/26ae8b5143a3d4ab81f7c42849a7e5869246e77c"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0016-Add-workaround-for-tagged-pointers-on-Android-12.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f1f490629070281865292147a46090a21b47ee0d",
+      "size": 2062,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/f1f490629070281865292147a46090a21b47ee0d"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0017-shm_open.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9411831134835c1ca61419ae000401f9c1a9ef71",
+      "size": 2009,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/9411831134835c1ca61419ae000401f9c1a9ef71"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0018-libnfs-fix.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0851cb59d99c14bf89963328d5fe643cc29c8456",
+      "size": 1148,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/0851cb59d99c14bf89963328d5fe643cc29c8456"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0019-no-timespec_get.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "937eeaa3b4f5d69e26e9916c1b3f6818d9ff7e4a",
+      "size": 389,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/937eeaa3b4f5d69e26e9916c1b3f6818d9ff7e4a"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0020-mlock2-use-syscall.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6cf9f163b5edb0384b33dfa3d6ba7ea7cbfcfc57",
+      "size": 712,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/6cf9f163b5edb0384b33dfa3d6ba7ea7cbfcfc57"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0021-no-statx-on-android.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2d22951d2e7d9e9d2d60a7d223dc815d0f3b2026",
+      "size": 449,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/2d22951d2e7d9e9d2d60a7d223dc815d0f3b2026"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/0022-android-no-setid-syscalls.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0056c73f3fd9d338f48bf85bfdbb001844aee09d",
+      "size": 1776,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/0056c73f3fd9d338f48bf85bfdbb001844aee09d"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/build.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "570062d5e12b6f9e46c88aac0a5909889e7aa4fa",
+      "size": 4081,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/570062d5e12b6f9e46c88aac0a5909889e7aa4fa"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/setjmp-aarch64/private-bionic_asm.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b97df5c9d8f277f6a8abcb1e538fce5dcedb46a1",
+      "size": 2958,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/b97df5c9d8f277f6a8abcb1e538fce5dcedb46a1"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/setjmp-aarch64/private-bionic_asm_arm64.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ffc7181447a9019e4202de1741b8a24c6b9721d2",
+      "size": 2988,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/ffc7181447a9019e4202de1741b8a24c6b9721d2"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/setjmp-aarch64/private-bionic_constants.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "09294b64a7ff1a71aa2b75b5258394e4984c3345",
+      "size": 1239,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/09294b64a7ff1a71aa2b75b5258394e4984c3345"
+    },
+    {
+      "path": "packages/qemu-system-x86-64-headless/setjmp-aarch64/setjmp.S",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f97bb254e603c804bf2be0a8eb30e3aa39a1c6f2",
+      "size": 8411,
+      "url": "https://api.github.com/repos/termux/termux-packages/git/blobs/f97bb254e603c804bf2be0a8eb30e3aa39a1c6f2"
+    }
+  ]
+}

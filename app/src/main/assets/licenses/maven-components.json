@@ -1,0 +1,526 @@
+[
+  {
+    "group": "androidx.activity",
+    "name": "activity",
+    "version": "1.10.1",
+    "artifact": "activity-1.10.1.aar",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "homepage": "https://developer.android.com/jetpack/androidx/releases/activity#1.10.1",
+    "noticeFiles": [
+      "maven-texts/androidx.activity-activity-1.10.1--META-INF--androidx--activity--activity--LICENSE.txt"
+    ]
+  },
+  {
+    "group": "androidx.activity",
+    "name": "activity-ktx",
+    "version": "1.10.1",
+    "artifact": "activity-ktx-1.10.1.aar",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "homepage": "https://developer.android.com/jetpack/androidx/releases/activity#1.10.1",
+    "noticeFiles": [
+      "maven-texts/androidx.activity-activity-ktx-1.10.1--META-INF--androidx--activity--activity-ktx--LICENSE.txt"
+    ]
+  },
+  {
+    "group": "androidx.annotation",
+    "name": "annotation-experimental",
+    "version": "1.4.0",
+    "artifact": "annotation-experimental-1.4.0.aar",
+    "licenses": [
+      {
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "homepage": "",
+    "noticeFiles": []
+  },
+  {
+    "group": "androidx.annotation",
+    "name": "annotation-jvm",
+    "version": "1.8.1",
+    "artifact": "annotation-jvm-1.8.1.jar",
+    "licenses": [
+      {
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "homepage": "",
+    "noticeFiles": []
+  },
+  {
+    "group": "androidx.arch.core",
+    "name": "core-common",
+    "version": "2.2.0",
+    "artifact": "core-common-2.2.0.jar",
+    "licenses": [
+      {
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "homepage": "",
+    "noticeFiles": []
+  },
+  {
+    "group": "androidx.arch.core",
+    "name": "core-runtime",
+    "version": "2.2.0",
+    "artifact": "core-runtime-2.2.0.aar",
+    "licenses": [
+      {
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "homepage": "",
+    "noticeFiles": []
+  },
+  {
+    "group": "androidx.collection",
+    "name": "collection",
+    "version": "1.0.0",
+    "artifact": "collection-1.0.0.jar",
+    "licenses": [
+      {
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "homepage": "",
+    "noticeFiles": []
+  },
+  {
+    "group": "androidx.concurrent",
+    "name": "concurrent-futures",
+    "version": "1.1.0",
+    "artifact": "concurrent-futures-1.1.0.jar",
+    "licenses": [
+      {
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "homepage": "",
+    "noticeFiles": []
+  },
+  {
+    "group": "androidx.core",
+    "name": "core",
+    "version": "1.13.0",
+    "artifact": "core-1.13.0.aar",
+    "licenses": [
+      {
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "homepage": "",
+    "noticeFiles": []
+  },
+  {
+    "group": "androidx.core",
+    "name": "core-ktx",
+    "version": "1.13.0",
+    "artifact": "core-ktx-1.13.0.aar",
+    "licenses": [
+      {
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "homepage": "",
+    "noticeFiles": []
+  },
+  {
+    "group": "androidx.core",
+    "name": "core-viewtree",
+    "version": "1.0.0",
+    "artifact": "core-viewtree-1.0.0.aar",
+    "licenses": [
+      {
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "homepage": "",
+    "noticeFiles": [
+      "maven-texts/androidx.core-core-viewtree-1.0.0--META-INF--androidx--core--core-viewtree--LICENSE.txt"
+    ]
+  },
+  {
+    "group": "androidx.interpolator",
+    "name": "interpolator",
+    "version": "1.0.0",
+    "artifact": "interpolator-1.0.0.aar",
+    "licenses": [
+      {
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "homepage": "",
+    "noticeFiles": []
+  },
+  {
+    "group": "androidx.lifecycle",
+    "name": "lifecycle-common",
+    "version": "2.6.2",
+    "artifact": "lifecycle-common-2.6.2.jar",
+    "licenses": [
+      {
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "homepage": "",
+    "noticeFiles": []
+  },
+  {
+    "group": "androidx.lifecycle",
+    "name": "lifecycle-livedata-core",
+    "version": "2.6.2",
+    "artifact": "lifecycle-livedata-core-2.6.2.aar",
+    "licenses": [
+      {
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "homepage": "",
+    "noticeFiles": []
+  },
+  {
+    "group": "androidx.lifecycle",
+    "name": "lifecycle-runtime",
+    "version": "2.6.2",
+    "artifact": "lifecycle-runtime-2.6.2.aar",
+    "licenses": [
+      {
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "homepage": "",
+    "noticeFiles": []
+  },
+  {
+    "group": "androidx.lifecycle",
+    "name": "lifecycle-runtime-ktx",
+    "version": "2.6.2",
+    "artifact": "lifecycle-runtime-ktx-2.6.2.aar",
+    "licenses": [
+      {
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "homepage": "",
+    "noticeFiles": []
+  },
+  {
+    "group": "androidx.lifecycle",
+    "name": "lifecycle-viewmodel",
+    "version": "2.6.2",
+    "artifact": "lifecycle-viewmodel-2.6.2.aar",
+    "licenses": [
+      {
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "homepage": "",
+    "noticeFiles": []
+  },
+  {
+    "group": "androidx.lifecycle",
+    "name": "lifecycle-viewmodel-ktx",
+    "version": "2.6.2",
+    "artifact": "lifecycle-viewmodel-ktx-2.6.2.aar",
+    "licenses": [
+      {
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "homepage": "",
+    "noticeFiles": []
+  },
+  {
+    "group": "androidx.lifecycle",
+    "name": "lifecycle-viewmodel-savedstate",
+    "version": "2.6.2",
+    "artifact": "lifecycle-viewmodel-savedstate-2.6.2.aar",
+    "licenses": [
+      {
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "homepage": "",
+    "noticeFiles": []
+  },
+  {
+    "group": "androidx.profileinstaller",
+    "name": "profileinstaller",
+    "version": "1.4.0",
+    "artifact": "profileinstaller-1.4.0.aar",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "homepage": "https://developer.android.com/jetpack/androidx/releases/profileinstaller#1.4.0",
+    "noticeFiles": [
+      "maven-texts/androidx.profileinstaller-profileinstaller-1.4.0--META-INF--androidx--profileinstaller--profileinstaller--LICENSE.txt"
+    ]
+  },
+  {
+    "group": "androidx.savedstate",
+    "name": "savedstate",
+    "version": "1.2.1",
+    "artifact": "savedstate-1.2.1.aar",
+    "licenses": [
+      {
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "homepage": "",
+    "noticeFiles": []
+  },
+  {
+    "group": "androidx.savedstate",
+    "name": "savedstate-ktx",
+    "version": "1.2.1",
+    "artifact": "savedstate-ktx-1.2.1.aar",
+    "licenses": [
+      {
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "homepage": "",
+    "noticeFiles": []
+  },
+  {
+    "group": "androidx.startup",
+    "name": "startup-runtime",
+    "version": "1.1.1",
+    "artifact": "startup-runtime-1.1.1.aar",
+    "licenses": [
+      {
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "homepage": "",
+    "noticeFiles": []
+  },
+  {
+    "group": "androidx.tracing",
+    "name": "tracing",
+    "version": "1.0.0",
+    "artifact": "tracing-1.0.0.aar",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "homepage": "https://developer.android.com/jetpack/androidx/releases/tracing#1.0.0",
+    "noticeFiles": []
+  },
+  {
+    "group": "androidx.versionedparcelable",
+    "name": "versionedparcelable",
+    "version": "1.1.1",
+    "artifact": "versionedparcelable-1.1.1.aar",
+    "licenses": [
+      {
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "homepage": "",
+    "noticeFiles": []
+  },
+  {
+    "group": "com.google.guava",
+    "name": "listenablefuture",
+    "version": "1.0",
+    "artifact": "listenablefuture-1.0.jar",
+    "licenses": [
+      {
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "homepage": "",
+    "noticeFiles": []
+  },
+  {
+    "group": "commons-codec",
+    "name": "commons-codec",
+    "version": "1.17.2",
+    "artifact": "commons-codec-1.17.2.jar",
+    "licenses": [
+      {
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "homepage": "https://commons.apache.org/proper/commons-codec/",
+    "noticeFiles": [
+      "maven-texts/commons-codec-commons-codec-1.17.2--META-INF--LICENSE.txt",
+      "maven-texts/commons-codec-commons-codec-1.17.2--META-INF--NOTICE.txt"
+    ]
+  },
+  {
+    "group": "commons-io",
+    "name": "commons-io",
+    "version": "2.16.1",
+    "artifact": "commons-io-2.16.1.jar",
+    "licenses": [
+      {
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "homepage": "",
+    "noticeFiles": [
+      "maven-texts/commons-io-commons-io-2.16.1--META-INF--LICENSE.txt",
+      "maven-texts/commons-io-commons-io-2.16.1--META-INF--NOTICE.txt"
+    ]
+  },
+  {
+    "group": "org.apache.commons",
+    "name": "commons-compress",
+    "version": "1.27.1",
+    "artifact": "commons-compress-1.27.1.jar",
+    "licenses": [
+      {
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "homepage": "",
+    "noticeFiles": [
+      "maven-texts/org.apache.commons-commons-compress-1.27.1--META-INF--LICENSE.txt",
+      "maven-texts/org.apache.commons-commons-compress-1.27.1--META-INF--NOTICE.txt"
+    ]
+  },
+  {
+    "group": "org.apache.commons",
+    "name": "commons-lang3",
+    "version": "3.16.0",
+    "artifact": "commons-lang3-3.16.0.jar",
+    "licenses": [
+      {
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "homepage": "",
+    "noticeFiles": [
+      "maven-texts/org.apache.commons-commons-lang3-3.16.0--META-INF--LICENSE.txt",
+      "maven-texts/org.apache.commons-commons-lang3-3.16.0--META-INF--NOTICE.txt"
+    ]
+  },
+  {
+    "group": "org.jetbrains.kotlin",
+    "name": "kotlin-stdlib",
+    "version": "2.1.20",
+    "artifact": "kotlin-stdlib-2.1.20.jar",
+    "licenses": [
+      {
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "homepage": "",
+    "noticeFiles": []
+  },
+  {
+    "group": "org.jetbrains.kotlin",
+    "name": "kotlin-stdlib-jdk7",
+    "version": "1.8.20",
+    "artifact": "kotlin-stdlib-jdk7-1.8.20.jar",
+    "licenses": [
+      {
+        "name": "The Apache License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "homepage": "https://kotlinlang.org/",
+    "noticeFiles": []
+  },
+  {
+    "group": "org.jetbrains.kotlin",
+    "name": "kotlin-stdlib-jdk8",
+    "version": "1.8.20",
+    "artifact": "kotlin-stdlib-jdk8-1.8.20.jar",
+    "licenses": [
+      {
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "homepage": "",
+    "noticeFiles": []
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "name": "kotlinx-coroutines-android",
+    "version": "1.7.3",
+    "artifact": "kotlinx-coroutines-android-1.7.3.jar",
+    "licenses": [
+      {
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "homepage": "",
+    "noticeFiles": []
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "name": "kotlinx-coroutines-core-jvm",
+    "version": "1.7.3",
+    "artifact": "kotlinx-coroutines-core-jvm-1.7.3.jar",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "homepage": "https://github.com/Kotlin/kotlinx.coroutines",
+    "noticeFiles": []
+  },
+  {
+    "group": "org.jetbrains",
+    "name": "annotations",
+    "version": "23.0.0",
+    "artifact": "annotations-23.0.0.jar",
+    "licenses": [
+      {
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    ],
+    "homepage": "",
+    "noticeFiles": []
+  }
+]

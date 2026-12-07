@@ -1,0 +1,67 @@
+[
+  {
+    "file": "libproot.so",
+    "package": "proot",
+    "sha256": "b7f31500e07ca8ad1272a10b80e898f10c94d31d4f5a3ced03d5f7fa20bc674a"
+  },
+  {
+    "file": "libandroid-shmem.so",
+    "package": "libandroid-shmem",
+    "sha256": "c48b5faa262d5189699d47ec65083c244a05a3e42ad7bf58ff7f424d187d46f3"
+  },
+  {
+    "file": "libandroid-support.so",
+    "package": "libandroid-support",
+    "sha256": "680c065c02911ce9d6adbc527754b972f6635040b9556375fab44567ce305987"
+  },
+  {
+    "file": "libfdt.so",
+    "package": "dtc",
+    "sha256": "77494af2b845a6aebf2f6e4d66613e9128388243000ab65199c90fa76dd3830d"
+  },
+  {
+    "file": "libglib-2.0.so",
+    "package": "glib",
+    "sha256": "544054d2160a4696680f76a1ec0c8646531550b29864de7ee082bc23291d3f36"
+  },
+  {
+    "file": "libiconv.so",
+    "package": "libiconv",
+    "sha256": "48d6d9ad716e8fd28e47eb10d289974ca5b4cdb933e245ca3ff0d4caf21e1429"
+  },
+  {
+    "file": "libpcre2-8.so",
+    "package": "pcre2",
+    "sha256": "0bf5aa5949d799371b54181c7d549494717eeaa7ec374c969096a7f3ee99d803"
+  },
+  {
+    "file": "libslirp.so",
+    "package": "libslirp",
+    "sha256": "4b9ed37c231c0679cf9ff7fcb3cd754ccdca10b99e50d04102a46048b0728c92"
+  },
+  {
+    "file": "libtalloc.so",
+    "package": "libtalloc",
+    "sha256": "9fa1841657a63f89f2aecf34298ae78fd9ce3c298d37c5fbb3191ba40877d27e"
+  },
+  {
+    "file": "libz.so",
+    "package": "zlib",
+    "sha256": "32609bf21be10580d6a51c7611d842ac7f6a7bac7b9598ea62f89c3ea6dfd586"
+  },
+  {
+    "file": "libloader.so",
+    "package": "proot",
+    "sha256": "1da54355333cca3fb6ee10e3b82a24df24fb230c99241ce83809bf9e240609b5"
+  },
+  {
+    "file": "libqemu-img.so",
+    "package": "qemu-common",
+    "sha256": "853c591fb0c086db9a858ff7283cac7e67a7a1fb7eea24805f7a7d0b8b70dd89"
+  },
+  {
+    "file": "libqemu-system-aarch64.so",
+    "package": "qemu-common",
+    "sha256": "1d4a8e39014ed18fb506b1954b237153dd457f85c1da561fb4379ae0ef24ed71"
+  }
+]
