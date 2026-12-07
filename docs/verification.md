@@ -1,6 +1,6 @@
 # 검증 기록
 
-검증일: 2026-12-07. 실제 갤럭시 노트10+는 연결되지 않았다.
+검증일: 2026-12-07. Android 14·16 에뮬레이터 검증과 Galaxy Note10+ 5G(Android 12)의 APK 설치·앱 실행 검증을 구분한다.
 
 ## 빌드·정적 검증
 
@@ -10,6 +10,26 @@
 - 최종 APK의 ARM64 실행 파일·라이브러리 14개(서버 전용 런타임 13개 + JNI 1개)의 ELF PT_LOAD 정렬이 모두 16KB 이상임을 확인.
 - 최종 APK 메타데이터: `minSdk 29`, `targetSdk 36`, `arm64-v8a`, 버전 `0.1.0`, 약 18.3MB.
 - 네이티브 Android 프로젝트이므로 `yarn lint`는 해당하지 않으며 Android lint로 검증했다.
+
+## Android 12 / API 31 — Galaxy Note10+ 5G 실기기
+
+- ARM64 실기기에서 Android의 APK 설치 화면이 10분 이상 진행되지 않는 현상을 조사했다. 이 단계에서는 앱의 Ubuntu 설치 코드가 실행되지 않는다.
+- 재부팅 전 폰서버의 미완료 설치 세션 여러 개와 추가 APK 검사 시간 초과를 확인했다. 무결성 검사와 1차 검사는 통과했지만 완료 응답이 오지 않았다.
+- 관련 로그 메시지는 `Integrity check passed`, `Unable to get APK Analysis scan result`, `Install-time verification timed out`이었다. 검증 지연이 전체 정체의 유일한 원인인지, 검사 내부에서 무엇이 지연됐는지는 확인하지 못했다.
+- API 31 기준 APK 서명 검사와 ZIP 무결성 검사를 통과했다. GitHub에 게시된 APK의 SHA-256과 실기기에 전송한 로컬 APK가 일치했다.
+- 사용자 승인 후 휴대폰을 재부팅하고 **동일 APK**를 `adb install --no-streaming -r`로 설치했다. 검사 완료와 `Success` 응답, 앱 콜드 시작의 `Status: ok` 및 전경 Activity를 확인했다.
+- 앱 삭제·데이터 초기화·보안 설정 변경은 하지 않았다. 휴대폰에서 APK를 눌러 설치하는 경로의 재시험과 실기기 Ubuntu 설치·SSH·장시간 운영은 아직 검증하지 않았다.
+- 설치 세션의 `sizeBytes=56,497,660`은 APK 파일 크기가 아니다. APK 19,193,396바이트 + 압축 해제될 ARM64 네이티브 파일 37,304,264바이트와 정확히 일치한다. 구버전 APK를 설치했다는 증거로 사용할 수 없다.
+- 이 결과만으로 앱 코드 변경이나 Android 12 전체 차단을 정당화할 근거는 없다. 버전 0.1.0과 기존 APK를 유지하고 설치 안내를 보강했다.
+
+APK SHA-256:
+
+```text
+1dae17dd48c25ec87dd4d25f7c7e74d32f56c89353fc31f024e7e48455415e26
+```
+
+공식 설명: [Google Play Protect의 외부 APK 검사](https://developers.google.com/android/play-protect/client-protections#real-time_protections_for_non-play_installs), [AOSP Android 12 설치 크기 산정 코드](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android12-release/services/core/java/com/android/server/pm/PackageManagerServiceUtils.java#883).
+공식 설명은 검사·크기 계산의 일반 동작을 뒷받침하며, 해당 기기에서 발생한 시간 초과의 내부 원인까지 설명하지는 않는다.
 
 ## Android 14 / API 34
 
@@ -33,7 +53,7 @@
 
 ## 미검증·제한
 
-- 노트10+ 실기기, Android 10·11·12·13·15 및 기타 상위 버전의 실기기 호환성.
+- 노트10+ 실기기의 Ubuntu 설치·엔진 실행·서버 운영. Android 10·11·13·15 및 기타 상위 버전의 실기기 호환성.
 - 실제 16KB 페이지 기기에서의 런타임 동작. 현재 에뮬레이터는 4KB 페이지 환경이었다.
 - 24~72시간 연속 운영, 메모리 부족·제조사 절전·네트워크 변경 후 복구.
 - 외부 인터넷에서의 SSH 접속·Tailscale 연동·공유기 포트포워딩.
