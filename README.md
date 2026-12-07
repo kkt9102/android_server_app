@@ -3,7 +3,7 @@
 안드로이드 휴대폰에 Ubuntu를 설치하고 SSH 서버를 관리하는 앱입니다.
 터미널 명령어를 직접 입력하지 않아도 설치 방식·Ubuntu 버전·비밀번호·SSH 포트를 화면에서 설정할 수 있습니다.
 
-[APK 다운로드](https://github.com/kkt9102/android_server_app/releases) · [라이선스](LICENSE)
+[APK 다운로드](https://github.com/kkt9102/android_server_app/releases) · [라이센스](LICENSE)
 
 ## 화면
 
@@ -164,9 +164,9 @@ SDK 경로는 로컬 `local.properties` 또는 `ANDROID_HOME`으로 지정합니
 ## 라이센스
 
 자체 작성 앱 코드와 문서는 [MIT](LICENSE)입니다.
-**포함된 외부 엔진과 라이브러리가 모두 MIT인 것은 아닙니다.** PRoot·QEMU와 일부 의존성에는 GPL·LGPL 등 별도 라이선스가 적용됩니다.
+**포함된 외부 엔진과 라이브러리가 모두 MIT인 것은 아닙니다.** PRoot·QEMU와 일부 의존성에는 GPL·LGPL 등 별도 라이센스가 적용됩니다.
 각 구성요소의 고지와 대응 소스는 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 및 릴리즈 첨부 파일을 확인하세요.
-Ubuntu 안에 설치하는 패키지에도 각각의 라이선스가 적용됩니다.
+Ubuntu 안에 설치하는 패키지에도 각각의 라이센스가 적용됩니다.
 
 사용·재배포 시 자체 코드의 MIT와 외부 구성요소의 조건을 함께 준수해야 합니다.
-Google Play 배포 적합성은 라이선스와 별개로 실행 코드 다운로드·포그라운드 서비스 등 정책 심사를 받아야 합니다.
+Google Play 배포 적합성은 라이센스와 별개로 실행 코드 다운로드·포그라운드 서비스 등 정책 심사를 받아야 합니다.
