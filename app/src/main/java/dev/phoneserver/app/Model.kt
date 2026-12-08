@@ -49,6 +49,7 @@ object ServerState {
         changed()
     }
     @Synchronized fun logs() = messages.joinToString("\n")
+    @Synchronized fun clearLogs() { messages.clear() }
     fun changed() { listeners.forEach { it() } }
 }
 

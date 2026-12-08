@@ -84,6 +84,45 @@ class ServerService : Service() {
             }
             "STOP" -> stopServer(false)
             "FORCE_STOP" -> stopServer(true)
+            "DELETE", "SET_MEMORY" -> {
+                try {
+                    ServerMaintenance.requireStopped(ServerState.busy, ServerState.running,
+                        ServerState.session?.alive == true, ServerState.terminal?.alive == true)
+                    if (intent.action == "SET_MEMORY") {
+                        val config = ServerConfig.load(this) ?: error("설치된 서버가 없어요.")
+                        check(config.mode == EngineMode.VM) { "가상머신에서만 메모리를 변경할 수 있어요." }
+                        val memory = intent.getIntExtra("memoryMb", 0)
+                        val info = android.app.ActivityManager.MemoryInfo().also {
+                            getSystemService(android.app.ActivityManager::class.java).getMemoryInfo(it)
+                        }
+                        check(memory in ServerMaintenance.memoryOptions(info.totalMem)) { "이 기기에서 선택할 수 없는 메모리 값이에요." }
+                        config.copy(memoryMb = memory).save(this)
+                        ServerState.status = "메모리 ${memory}MB 저장됨 · 다음 서버 시작부터 적용"
+                        ServerState.log(ServerState.status)
+                        finishIfIdle()
+                    } else {
+                        ServerState.busy = true; acquireWake()
+                        ServerState.status = "서버 데이터 완전 삭제 중"
+                        worker.execute {
+                            try {
+                                ServerStorage(filesDir).delete()
+                                ServerState.session = null; ServerState.terminal = null
+                                ServerState.sshReady = false; ServerState.startedAt = 0
+                                ServerState.status = "서버 삭제 완료 · 새로 설치할 수 있어요"
+                                ServerState.clearLogs()
+                                ServerState.log(ServerState.status)
+                            } catch (e: Exception) {
+                                ServerState.status = "삭제 실패 · 남은 데이터 삭제를 다시 시도해 주세요"
+                                ServerState.log(e.message ?: "삭제 오류")
+                            } finally {
+                                ServerState.busy = false; ServerState.changed(); finishIfIdle()
+                            }
+                        }
+                    }
+                } catch (e: Exception) {
+                    ServerState.log(e.message ?: "작업을 진행할 수 없어요."); finishIfIdle()
+                }
+            }
         }
         ServerState.changed(); updateNotification()
         // No surprise restart after user stops the app; the dashboard shows the actual state.

@@ -160,6 +160,7 @@ class MainActivity : ComponentActivity() {
                 card { addView(text("기기 준비 상태",16f,bold=true)); gap(this,8); addView(text("Android ${Build.VERSION.RELEASE} · ARM64\n저장 공간 ${gib(filesDir.usableSpace)}GB 사용 가능",14f,muted)) }
                 button(body,"다음 · Ubuntu 버전 선택") { draft.step=1; releases=emptyList(); render(); loadCatalog() }
                 button(body,"지원 버전·스토어 배포 안내",false) { screen="compatibility"; render() }
+                if(ServerStorage(filesDir).hasData()) button(body,"남은 서버 데이터 완전 삭제",false) { confirmServerDeletion() }
             }
             1 -> {
                 header("Ubuntu 버전 선택", "공식 서버에서 현재 제공하는 ARM64 LTS 이미지를 확인해요.")
@@ -282,9 +283,14 @@ class MainActivity : ComponentActivity() {
             addView(text("SSH ${if(ServerState.sshReady) "응답 확인됨" else "응답 확인 전"}\n외부 접속  별도 네트워크 설정 필요",13f,Color.rgb(213,227,217)))
         }
         card { addView(text("휴대폰 상태",17f,bold=true)); gap(this,10); statsView=text("확인 중",14f,muted); addView(statsView) }
+        if(config.mode==EngineMode.VM) card {
+            addView(text("가상머신 할당 RAM · ${config.memoryMb}MB",17f,bold=true))
+            gap(this,8); addView(text("Ubuntu에서 보이는 메모리는 이 할당량이에요. 휴대폰 전체 RAM과 달라요. 서버를 중지한 뒤 변경하면 다음 시작부터 적용되며 재설치는 필요 없어요. Android와 다른 앱의 메모리도 남겨 두세요.",14f,muted))
+            button(this,"가상머신 메모리 변경",false) { changeVmMemory(config) }.isEnabled=!ServerState.busy
+        }
         button(body,if(ServerState.running) "서버 안전하게 중지" else "서버 시작") {
             action(if(ServerState.running) "STOP" else "START"); handler.postDelayed({ render() },300)
-        }
+        }.isEnabled=!ServerState.busy
         if(ServerState.running) {
             button(body,"터미널 열기 · TUI",false) { screen="terminal"; render() }
             button(body,"강제 중지",false) {
@@ -294,8 +300,34 @@ class MainActivity : ComponentActivity() {
         }
         button(body,"SSH 접속 방법",false) { screen="ssh"; render() }
         button(body,"절전 설정 확인",false) { screen="power"; render() }
+        button(body,"${config.mode.title} 완전 삭제",false) { confirmServerDeletion() }.isEnabled=!ServerState.busy
         card { addView(text("작업 기록",16f,bold=true)); gap(this,8); logsView=text(ServerState.logs().ifEmpty { "아직 기록이 없어요." },12f,muted); addView(logsView) }
         updateStats()
+    }
+    private fun maintenanceReady(): Boolean = runCatching {
+        ServerMaintenance.requireStopped(ServerState.busy,ServerState.running,
+            ServerState.session?.alive==true,ServerState.terminal?.alive==true)
+    }.onFailure { message(it.message ?: "서버를 먼저 중지해 주세요.") }.isSuccess
+
+    private fun confirmServerDeletion() {
+        if(!maintenanceReady()) return
+        AlertDialog.Builder(this).setTitle("서버를 완전히 삭제할까요?")
+            .setMessage("설치된 Ubuntu 또는 가상머신과 그 안의 모든 모듈·프로그램·설정·DB·파일·계정이 완전히 삭제돼요. 삭제 후 복구할 수 없어요.\n\n삭제하기 전에 반드시 필요한 데이터를 외부에 백업해 주세요.\n\n확인을 누르면 완전히 삭제하고, 취소를 누르면 삭제하지 않아요.")
+            .setNegativeButton("취소",null)
+            .setPositiveButton("확인 · 완전 삭제") { _,_ -> if(maintenanceReady()) action("DELETE") }
+            .show()
+    }
+
+    private fun changeVmMemory(config: ServerConfig) {
+        if(!maintenanceReady()) return
+        val info=ActivityManager.MemoryInfo().also { getSystemService(ActivityManager::class.java).getMemoryInfo(it) }
+        val values=ServerMaintenance.memoryOptions(info.totalMem)
+        var selected=values.indexOf(config.memoryMb).coerceAtLeast(0)
+        AlertDialog.Builder(this).setTitle("VM 메모리 변경 · 다음 시작에 적용")
+            .setSingleChoiceItems(values.map { "${it}MB · ${it/1024}GiB" }.toTypedArray(),selected) { _,which -> selected=which }
+            .setNegativeButton("취소",null)
+            .setPositiveButton("저장") { _,_ -> if(maintenanceReady()) action("SET_MEMORY",values[selected]) }
+            .show()
     }
     private fun updateStats() {
         val info=ActivityManager.MemoryInfo().also { getSystemService(ActivityManager::class.java).getMemoryInfo(it) }
@@ -446,20 +478,25 @@ class MainActivity : ComponentActivity() {
     }
     private fun updateState() {
         if(isDestroyed) return
+        if(screen=="dashboard" && !ServerState.busy && ServerConfig.load(this)==null) {
+            draft=Draft(); screen="setup"; render(); return
+        }
         if(screen=="install" && !ServerState.busy && ServerConfig.load(this)!=null) { screen="dashboard"; render(); return }
         if(screen=="install" && !ServerState.busy && ServerState.status=="설치 실패" && logsView?.text.toString()!=ServerState.logs()) { render(); return }
         statusView?.text=ServerState.status
         progressView?.apply { isIndeterminate=ServerState.progress<0; if(ServerState.progress>=0) progress=ServerState.progress }
         logsView?.text=ServerState.logs()
         if(screen=="dashboard") {
-            val tag="${ServerState.running}:${ServerState.sshReady}"
+            val tag="${ServerState.running}:${ServerState.sshReady}:${ServerState.busy}:${ServerConfig.load(this)?.memoryMb}"
             if(container.tag!=tag) { render(); container.tag=tag }
         }
     }
-    private fun action(value: String) {
+    private fun action(value: String, memoryMb: Int? = null) {
         if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS),11)
-        runCatching { startForegroundService(Intent(this,ServerService::class.java).setAction(value)) }.onFailure { message(it.message ?: "서비스를 시작할 수 없어요") }
+        runCatching { startForegroundService(Intent(this,ServerService::class.java).setAction(value).apply {
+            if(memoryMb!=null) putExtra("memoryMb",memoryMb)
+        }) }.onFailure { message(it.message ?: "서비스를 시작할 수 없어요") }
     }
     private fun openSettings(intent: Intent) { runCatching { startActivity(intent) }.onFailure { message("이 기기에서는 해당 설정 화면을 열 수 없어요") } }
     private fun openUrl(url: String) { runCatching { startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url))) }.onFailure { message("브라우저를 찾지 못했어요") } }
