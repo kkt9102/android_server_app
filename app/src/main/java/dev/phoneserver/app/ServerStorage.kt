@@ -36,7 +36,15 @@ object ServerMaintenance {
         check(!busy && !running && !serverAlive && !terminalAlive) { "먼저 서버를 안전하게 중지하고 작업이 끝날 때까지 기다려 주세요." }
     }
     fun memoryOptions(totalBytes: Long): List<Int> {
-        val maximum = ((totalBytes / 1048576 - 2048) / 1024).toInt().coerceIn(1,8)
+        val maximum = ((totalBytes / 1048576 - 2048) / 1024).toInt().coerceIn(0,8)
         return (1..maximum).map { it * 1024 }
     }
+}
+
+/** Physical capacity is a configuration ceiling, not a promise of free memory. */
+data class VmMemoryGuide(val totalBytes: Long, val availableBytes: Long) {
+    val options = ServerMaintenance.memoryOptions(totalBytes)
+    val maximumMb = options.lastOrNull() ?: 0
+    // A conservative starting point: at most 2GiB, with 1GiB of current headroom.
+    val recommendedMb = options.lastOrNull { it <= 2048 && (it + 1024L) * 1048576 <= availableBytes }
 }

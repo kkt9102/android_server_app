@@ -61,6 +61,10 @@ class MainActivity : ComponentActivity() {
     private var statsView: TextView?=null
     private var progressView: ProgressBar?=null
     private var logsView: TextView?=null
+    private var memoryChoiceMb: Int?=null
+    private var memoryInfoView: TextView?=null
+    private var memoryAdviceView: TextView?=null
+    private var memoryStartButton: Button?=null
     private val metrics=ProcessMetrics()
     private var metricsPending=false
     private var latestMetrics: ProcessMetrics.Sample?=null
@@ -70,7 +74,11 @@ class MainActivity : ComponentActivity() {
     private var outputListener: ((ByteArray)->Unit)?=null
     private val stateListener: () -> Unit={handler.post { updateState() }}
     private val ticker=object : Runnable {
-        override fun run() { if(screen=="dashboard") updateStats(); handler.postDelayed(this,3000) }
+        override fun run() {
+            if(screen=="dashboard") updateStats()
+            if(screen=="memory") refreshMemoryAdvice()
+            handler.postDelayed(this,3000)
+        }
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -97,7 +105,12 @@ class MainActivity : ComponentActivity() {
         if(bold) setTypeface(typeface,Typeface.BOLD)
     }
     private fun gap(parent: LinearLayout, height: Int=12) { parent.addView(View(this),LinearLayout.LayoutParams(1,dp(height))) }
-    private fun button(parent: LinearLayout, label: String, primary: Boolean=true, action: ()->Unit): Button = Button(this).apply {
+    private fun button(parent: LinearLayout, label: String, primary: Boolean=true, action: ()->Unit): Button = object: Button(this) {
+        override fun setEnabled(enabled: Boolean) {
+            super.setEnabled(enabled)
+            alpha=if(enabled) 1f else 0.4f
+        }
+    }.apply {
         text=label; isAllCaps=false; textSize=15f; setTextColor(if(primary) ink else ink)
         background=rounded(if(primary) green else Color.WHITE,16)
         minHeight=dp(52); setPadding(dp(12),dp(8),dp(12),dp(8))
@@ -123,6 +136,7 @@ class MainActivity : ComponentActivity() {
     }
     private fun render() {
         detachTerminal(); statusView=null; statsView=null; progressView=null; logsView=null
+        memoryInfoView=null; memoryAdviceView=null; memoryStartButton=null
         container=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setBackgroundColor(bg) }
         container.setOnApplyWindowInsetsListener { view,insets ->
             if(Build.VERSION.SDK_INT>=30) {
@@ -145,6 +159,7 @@ class MainActivity : ComponentActivity() {
             "ssh" -> sshScreen()
             "power" -> powerScreen()
             "compatibility" -> compatibilityScreen()
+            "memory" -> memoryScreen()
             else -> dashboard()
         }
         if(screen !in listOf("setup","install")) navigation()
@@ -223,15 +238,23 @@ class MainActivity : ComponentActivity() {
             if(draft.mode==EngineMode.VM) {
                 addView(text("가상머신 메모리",13f,muted,true))
                 val memory=Spinner(this@MainActivity)
-                memory.adapter=ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,listOf("1024MB · 가벼운 작업","2048MB · 기본","3072MB · 여유 메모리 필요","4096MB · 여유 메모리 필요"))
-                memory.setSelection(draft.memoryMb/1024-1)
+                val guide=memoryGuide()
+                val values=guide.options
+                if(draft.memoryMb !in values && values.isNotEmpty()) draft.memoryMb=guide.recommendedMb ?: values.first()
+                addView(text("휴대폰 전체 RAM ${gib(guide.totalBytes)}GiB · VM 설정 최대 ${guide.maximumMb/1024}GiB\nAndroid용 2GiB를 남기는 앱의 설정 상한이며, 실제 여유 RAM과 달라요. 설치 후 GUI에서 다시 변경할 수 있어요.",13f,muted))
+                memory.adapter=ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,values.map { "${it}MB · ${it/1024}GiB" })
+                if(values.isNotEmpty()) memory.setSelection(values.indexOf(draft.memoryMb).coerceAtLeast(0))
                 memory.onItemSelectedListener=object: AdapterView.OnItemSelectedListener {
                     override fun onNothingSelected(parent: AdapterView<*>?) {}
-                    override fun onItemSelected(parent: AdapterView<*>?,view: View?,position: Int,id: Long) { draft.memoryMb=(position+1)*1024 }
+                    override fun onItemSelected(parent: AdapterView<*>?,view: View?,position: Int,id: Long) { draft.memoryMb=values[position] }
                 }
                 addView(memory)
             }
             button(this,"다음 · 설치 내용 확인") {
+                if(draft.mode==EngineMode.VM && draft.memoryMb !in memoryGuide().options) {
+                    message("이 기기는 Android용 RAM을 남기면 VM에 할당할 용량이 부족해요. Ubuntu 간편 설치를 선택해 주세요.")
+                    return@button
+                }
                 runCatching {
                     val value=pass.text.toString(); Validation.password(value)
                     require(value==confirm.text.toString()) { "비밀번호가 서로 달라요." }
@@ -285,7 +308,8 @@ class MainActivity : ComponentActivity() {
         card { addView(text("휴대폰 상태",17f,bold=true)); gap(this,10); statsView=text("확인 중",14f,muted); addView(statsView) }
         if(config.mode==EngineMode.VM) card {
             addView(text("가상머신 할당 RAM · ${config.memoryMb}MB",17f,bold=true))
-            gap(this,8); addView(text("Ubuntu에서 보이는 메모리는 이 할당량이에요. 휴대폰 전체 RAM과 달라요. 서버를 중지한 뒤 변경하면 다음 시작부터 적용되며 재설치는 필요 없어요. Android와 다른 앱의 메모리도 남겨 두세요.",14f,muted))
+            val guide=memoryGuide()
+            gap(this,8); addView(text("휴대폰 전체 RAM ${gib(guide.totalBytes)}GiB · VM 설정 최대 ${guide.maximumMb/1024}GiB\n삭제·재설치 없이 버튼으로 RAM을 변경할 수 있어요. 현재 여유 RAM과 추천값은 변경 화면에서 확인하세요.",14f,muted))
             button(this,"가상머신 메모리 변경",false) { changeVmMemory(config) }.isEnabled=!ServerState.busy
         }
         button(body,if(ServerState.running) "서버 안전하게 중지" else "서버 시작") {
@@ -319,15 +343,86 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun changeVmMemory(config: ServerConfig) {
-        if(!maintenanceReady()) return
+        memoryChoiceMb=config.memoryMb; screen="memory"; render()
+    }
+    private fun memoryGuide(): VmMemoryGuide {
         val info=ActivityManager.MemoryInfo().also { getSystemService(ActivityManager::class.java).getMemoryInfo(it) }
-        val values=ServerMaintenance.memoryOptions(info.totalMem)
-        var selected=values.indexOf(config.memoryMb).coerceAtLeast(0)
-        AlertDialog.Builder(this).setTitle("VM 메모리 변경 · 다음 시작에 적용")
-            .setSingleChoiceItems(values.map { "${it}MB · ${it/1024}GiB" }.toTypedArray(),selected) { _,which -> selected=which }
-            .setNegativeButton("취소",null)
-            .setPositiveButton("저장") { _,_ -> if(maintenanceReady()) action("SET_MEMORY",values[selected]) }
-            .show()
+        return VmMemoryGuide(info.totalMem,info.availMem)
+    }
+    private fun refreshMemoryAdvice() {
+        val guide=memoryGuide()
+        memoryInfoView?.text="휴대폰 전체 RAM  ${gib(guide.totalBytes)}GiB\n현재 사용 가능한 RAM  ${gib(guide.availableBytes)}GiB\nVM 설정 최대  ${guide.maximumMb/1024}GiB (${guide.maximumMb}MB)\nAndroid가 보고한 RAM이라 제품 표기 용량과 다를 수 있어요.\nAndroid용 2GiB를 남기고 최대 8GiB까지 선택하는 앱의 설정 상한이에요. 하드웨어의 절대 한계나 안전하게 쓸 수 있는 여유량을 뜻하지 않아요."
+        val recommendation=guide.recommendedMb?.let { "현재 여유 기준 시작 추천  ${it/1024}GiB (${it}MB)" }
+            ?: "현재 여유 기준 추천값 없음 · 다른 앱을 닫고 서버를 중지한 뒤 다시 확인하세요."
+        memoryAdviceView?.text="$recommendation\n선택한 RAM  ${(memoryChoiceMb ?: 0)/1024}GiB\n추천은 현재 여유 RAM에서 1GiB를 더 남기는 최대 2GiB의 시작값이에요. 서버 실행 중 여유량에는 현재 VM 사용량도 반영돼요. 운영 중에는 메모리 상태가 달라질 수 있어요."
+        memoryStartButton?.isEnabled=!ServerState.busy && !ServerState.running &&
+            ServerState.session?.alive!=true && ServerState.terminal?.alive!=true &&
+            memoryChoiceMb!=null && memoryChoiceMb==ServerConfig.load(this)?.memoryMb
+    }
+    private fun memoryScreen() {
+        val config=ServerConfig.load(this)
+        if(config==null || config.mode!=EngineMode.VM) { screen="dashboard"; dashboard(); return }
+        val guide=memoryGuide()
+        val values=guide.options
+        if(memoryChoiceMb !in values) memoryChoiceMb=values.firstOrNull()
+        val stopped=!ServerState.busy && !ServerState.running && ServerState.session?.alive!=true && ServerState.terminal?.alive!=true
+        header("삭제 없이 RAM 변경","Ubuntu·프로그램·DB·설정은 그대로 유지돼요. 터미널 입력은 필요 없어요.")
+        card {
+            memoryInfoView=text("",14f); addView(memoryInfoView)
+            button(this,"RAM 정보 새로고침",false) { refreshMemoryAdvice() }
+        }
+        card {
+            addView(text("1. 서버를 안전하게 중지",17f,bold=true)); gap(this,8)
+            statusView=text(ServerState.status,14f,muted); addView(statusView)
+            addView(text("RAM 변경에는 서버 중지가 필요해요. SSH 연결과 실행 중인 서비스는 잠시 끊겨요. 종료가 완료돼야 저장할 수 있어요.",13f,muted))
+            if(!stopped) button(this,"서버 안전하게 중지",false) {
+                AlertDialog.Builder(this@MainActivity).setTitle("RAM 변경을 위해 서버를 중지할까요?")
+                    .setMessage("SSH 연결과 서비스가 잠시 중단돼요. 데이터는 삭제하지 않아요. 종료가 끝나면 이 화면에서 RAM을 저장하고 서버를 다시 시작하세요.")
+                    .setNegativeButton("취소",null).setPositiveButton("안전하게 중지") { _,_ -> action("STOP") }.show()
+            }.isEnabled=ServerState.running && !ServerState.busy
+        }
+        card {
+            addView(text("2. RAM 선택 후 저장",17f,bold=true)); gap(this,8)
+            addView(text("현재 저장된 VM RAM  ${config.memoryMb}MB\n가벼운 SSH·봇은 1~2GiB부터 시작하고, 웹·DB 작업은 실제 사용량을 보며 늘려 보세요. 큰 값이 항상 빠르거나 안정적인 것은 아니에요.",13f,muted))
+            if(values.isEmpty()) addView(text("Android용 RAM을 남기면 VM에 할당할 용량이 부족해요. 이 기기에서는 Ubuntu 간편 설치를 이용해 주세요.",14f))
+            else {
+                val picker=Spinner(this@MainActivity).apply {
+                    contentDescription="VM RAM 용량"
+                    adapter=ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,values.map { "${it}MB · ${it/1024}GiB" })
+                    setSelection(values.indexOf(memoryChoiceMb).coerceAtLeast(0))
+                    onItemSelectedListener=object: AdapterView.OnItemSelectedListener {
+                        override fun onNothingSelected(parent: AdapterView<*>?) {}
+                        override fun onItemSelected(parent: AdapterView<*>?,view: View?,position: Int,id: Long) {
+                            memoryChoiceMb=values[position]; refreshMemoryAdvice()
+                        }
+                    }
+                }; addView(picker)
+                memoryAdviceView=text("",13f,muted); addView(memoryAdviceView)
+                button(this,"추천값 선택",false) {
+                    val value=memoryGuide().recommendedMb
+                    if(value==null) message("지금은 여유 RAM이 부족해요. 다른 앱을 닫고 다시 확인하세요.")
+                    else { memoryChoiceMb=value; picker.setSelection(values.indexOf(value)); refreshMemoryAdvice() }
+                }
+                button(this,"선택한 RAM 저장") {
+                    if(!maintenanceReady()) return@button
+                    val selected=memoryChoiceMb ?: return@button
+                    val latest=memoryGuide()
+                    val warning=if(latest.recommendedMb==null || selected>latest.recommendedMb) "\n\n현재 여유 기준 추천보다 큰 값이에요. 메모리 부족으로 Android가 서버를 종료할 수 있어요. 다른 앱을 닫거나 더 작은 값부터 사용해 주세요." else ""
+                    AlertDialog.Builder(this@MainActivity).setTitle("RAM 변경 확인")
+                        .setMessage("${config.memoryMb}MB → ${selected}MB\n프로그램·DB·설정은 삭제하지 않아요. 저장 후 아래의 서버 시작 버튼을 누르면 적용돼요.$warning")
+                        .setNegativeButton("취소",null).setPositiveButton("저장") { _,_ ->
+                            if(maintenanceReady()) action("SET_MEMORY",selected)
+                        }.show()
+                }.isEnabled=stopped
+            }
+        }
+        card {
+            addView(text("3. 서버 다시 시작",17f,bold=true)); gap(this,8)
+            addView(text("변경한 RAM은 다음 시작부터 적용돼요. 먼저 저장을 완료해 주세요. 이후 서버 상태 화면에서 SSH 응답을 확인할 수 있어요.",13f,muted))
+            memoryStartButton=button(this,"서버 시작 · 저장한 RAM 적용") { action("START"); screen="dashboard"; render() }
+        }
+        button(body,"돌아가기",false) { memoryChoiceMb=null; screen="dashboard"; render() }
+        refreshMemoryAdvice()
     }
     private fun updateStats() {
         val info=ActivityManager.MemoryInfo().also { getSystemService(ActivityManager::class.java).getMemoryInfo(it) }
@@ -486,7 +581,7 @@ class MainActivity : ComponentActivity() {
         statusView?.text=ServerState.status
         progressView?.apply { isIndeterminate=ServerState.progress<0; if(ServerState.progress>=0) progress=ServerState.progress }
         logsView?.text=ServerState.logs()
-        if(screen=="dashboard") {
+        if(screen in listOf("dashboard","memory")) {
             val tag="${ServerState.running}:${ServerState.sshReady}:${ServerState.busy}:${ServerConfig.load(this)?.memoryMb}"
             if(container.tag!=tag) { render(); container.tag=tag }
         }

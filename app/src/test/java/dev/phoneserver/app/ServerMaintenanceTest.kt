@@ -48,5 +48,17 @@ class ServerMaintenanceTest {
     @Test fun memoryChoicesReserveHostMemoryAndCapGuestAllocation() {
         assertEquals(listOf(1024,2048),ServerMaintenance.memoryOptions(4L*1024*1024*1024))
         assertEquals((1..8).map { it*1024 },ServerMaintenance.memoryOptions(12L*1024*1024*1024))
+        assertTrue(ServerMaintenance.memoryOptions(2L*1024*1024*1024).isEmpty())
+        assertTrue(ServerMaintenance.memoryOptions(0).isEmpty())
+    }
+    @Test fun recommendationUsesCurrentHeadroomInsteadOfPhysicalCapacity() {
+        val gib=1024L*1024*1024
+        val roomy=VmMemoryGuide(12*gib,6*gib)
+        assertEquals(8192,roomy.maximumMb)
+        assertEquals(2048,roomy.recommendedMb)
+        assertEquals(1024,VmMemoryGuide(12*gib,2*gib).recommendedMb)
+        assertNull(VmMemoryGuide(12*gib,gib).recommendedMb)
+        assertEquals(1024,VmMemoryGuide(3*gib,6*gib).recommendedMb)
+        assertNull(VmMemoryGuide(2*gib,2*gib).recommendedMb)
     }
 }

@@ -32,14 +32,28 @@ class ServerMaintenanceUiTest {
             ServerConfig(EngineMode.VM,"24.04",8022,2048).save(context)
             activity=inst.startActivitySync(Intent(context,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
             click("가상머신 메모리 변경")
-            click("1024MB · 1GiB")
+            await { node("휴대폰 전체 RAM",false)!=null }
+            assertNotNull(node("현재 사용 가능한 RAM",false))
+            assertNotNull(node("VM 설정 최대",false))
+            // A 4GB emulator reports slightly less than 4GiB, leaving a 1GiB guest ceiling.
+            assertEquals(listOf(1024),ServerMaintenance.memoryOptions(
+                android.app.ActivityManager.MemoryInfo().also { context.getSystemService(android.app.ActivityManager::class.java).getMemoryInfo(it) }.totalMem))
+            scrollTo("서버 시작 · 저장한 RAM 적용")
+            assertFalse(node("서버 시작 · 저장한 RAM 적용",true)!!.isEnabled)
+            scrollTo("선택한 RAM 저장",AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)
+            click("선택한 RAM 저장")
             click("취소")
             assertEquals(2048,ServerConfig.load(context)!!.memoryMb)
-            click("가상머신 메모리 변경")
-            click("1024MB · 1GiB")
+            scrollTo("선택한 RAM 저장")
+            click("선택한 RAM 저장")
             click("저장")
             await { ServerConfig.load(context)?.memoryMb==1024 }
             assertEquals("fixture-disk",disk.readText())
+            scrollTo("서버 시작 · 저장한 RAM 적용")
+            await { node("서버 시작 · 저장한 RAM 적용",true)?.isEnabled==true }
+            scrollTo("돌아가기")
+            click("돌아가기")
+            scrollTo("Ubuntu 가상머신 완전 삭제")
             click("Ubuntu 가상머신 완전 삭제")
             assertNotNull(node("삭제하기 전에 반드시 필요한 데이터를 외부에 백업해 주세요.",false))
             click("취소")
@@ -71,6 +85,19 @@ class ServerMaintenanceUiTest {
         while(!target.isClickable) target=target.parent ?: error("클릭할 수 없는 항목: $text")
         check(target.performAction(AccessibilityNodeInfo.ACTION_CLICK))
         InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+    }
+    private fun scrollTo(text: String, direction: Int=AccessibilityNodeInfo.ACTION_SCROLL_FORWARD) {
+        repeat(12) {
+            if(node(text,true)?.isVisibleToUser==true) return
+            val root=InstrumentationRegistry.getInstrumentation().uiAutomation.rootInActiveWindow ?: return@repeat
+            fun scroll(node: AccessibilityNodeInfo): Boolean {
+                if(node.isScrollable && node.performAction(direction)) return true
+                for(i in 0 until node.childCount) if(node.getChild(i)?.let { scroll(it) }==true) return true
+                return false
+            }
+            scroll(root); SystemClock.sleep(200)
+        }
+        error("항목을 찾을 수 없어요: $text")
     }
     private fun await(condition: ()->Boolean) {
         val end=SystemClock.elapsedRealtime()+15000
