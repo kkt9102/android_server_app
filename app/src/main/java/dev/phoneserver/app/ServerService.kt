@@ -21,26 +21,116 @@ class ServerService : Service() {
     private var wake: PowerManager.WakeLock?=null
     @Volatile private var cancelled=false
     private var closing=false
-    private val monitor=object : Runnable {
-        override fun run() {
-            val config=ServerConfig.load(this@ServerService)
-            if(ServerState.running && config!=null) {
-                Thread {
-                    val ready=Engine(this@ServerService).sshReady(config.port)
-                    if(ready!=ServerState.sshReady) {
-                        ServerState.sshReady=ready
-                        ServerState.status=if(ready) "SSH 접속 가능" else "서버 실행 중 · SSH 응답 대기"
-                        ServerState.changed(); updateNotification()
-                    }
-                }.start()
-                ServerState.changed()
-                handler.postDelayed(this,5000)
+    private val policy by lazy { Recovery(this) }
+    private val endpoint by lazy { ServerEndpoint(this, policy) }
+    private var pending: Boolean
+        get() = ServerState.retryPending
+        set(value) { ServerState.retryPending = value }
+    private var misses = 0
+    private var healthySince = 0L
+    private var recoveringListener = false
+    private val retry = Runnable {
+        pending = false
+        if (policy.resume && !closing && !ServerState.running && !ServerState.busy) launchServer()
+        else finishIfIdle()
+    }
+    private fun scheduleRecovery(reason: String) {
+        if (pending) return
+        val delay = if (policy.resume && !closing) policy.nextDelay() else null
+        if (delay == null) {
+            if (policy.wanted) {
+                policy.want(false)
+                ServerState.status = "복구 중단 · 서버를 확인하세요"
+                policy.record("$reason · 재시도 한도 도달")
             }
+            finishIfIdle()
+            return
+        }
+        pending = true
+        acquireWake()
+        ServerState.status = "$reason · ${delay/1000}초 후 재시도"
+        policy.record(ServerState.status)
+        handler.postDelayed(retry, delay)
+        updateNotification()
+    }
+    private fun launchServer() {
+        val config = ServerConfig.load(this)
+        if (config == null) { policy.want(false); finishIfIdle(); return }
+        closing = false
+        recoveringListener = false
+        misses = 0
+        healthySince = 0L
+        try {
+            acquireWake()
+            ServerState.startedAt = android.os.SystemClock.elapsedRealtime()
+            ServerState.status = if(config.mode==EngineMode.VM) "Ubuntu 부팅 중 · 최초 부팅은 오래 걸릴 수 있어요" else "SSH 서버 시작 중"
+            ServerState.session = Engine(this).start(config) { code -> handler.post {
+                if (cancelled) return@post
+                handler.removeCallbacks(monitor)
+                endpoint.detach()
+                ServerState.running=false
+                ServerState.sshReady=false
+                ServerState.session=null
+                ServerState.terminal?.hangup()
+                val normal = closing || (config.mode == EngineMode.VM && code == 0)
+                ServerState.status = if (normal) "서버 중지됨" else "서버 종료 · 코드 $code"
+                policy.record(ServerState.status)
+                if (normal) { policy.want(false); finishIfIdle() }
+                else scheduleRecovery(if (recoveringListener) "SSH 무응답" else "엔진 종료")
+                ServerState.changed()
+            } }
+            ServerState.running=true
+            handler.post(monitor)
+            ServerState.changed()
+            updateNotification()
+        } catch (_: Exception) {
+            ServerState.running=false
+            ServerState.status="시작 실패"
+            policy.record(ServerState.status)
+            scheduleRecovery("시작 실패")
         }
     }
-    override fun onBind(intent: Intent?): IBinder?=null
+    private val monitor = object : Runnable {
+        override fun run() {
+            val config = ServerConfig.load(this@ServerService) ?: return
+            val session = ServerState.session ?: return
+            if (!ServerState.running || closing) return
+            Thread {
+                val ready = Engine(this@ServerService).sshReady(config.port)
+                handler.post {
+                    if (session !== ServerState.session || closing || cancelled) return@post
+                    val now = android.os.SystemClock.elapsedRealtime()
+                    if (ready) {
+                        misses = 0
+                        if (healthySince == 0L) healthySince = now
+                        if (now - healthySince >= 300000L) policy.stable()
+                    } else {
+                        healthySince = 0L
+                        if (++misses == 6) policy.record("SSH 6회 연속 무응답")
+                    }
+                    if (ready != ServerState.sshReady) {
+                        ServerState.sshReady = ready
+                        ServerState.status = if (ready) "SSH 접속 가능" else "서버 실행 중 · SSH 응답 대기"
+                        policy.record(ServerState.status)
+                        updateNotification()
+                    }
+                    if (policy.enabled && RetryPolicy.restartListener(config.mode, misses, closing)) {
+                        recoveringListener = true
+                        session.terminate()
+                        handler.postDelayed({
+                            if (session === ServerState.session && session.alive && recoveringListener && !closing) session.kill()
+                        }, 5000)
+                    } else handler.postDelayed(this, 5000)
+                }
+            }.start()
+        }
+    }
+    override fun onBind(intent: Intent?): IBinder = endpoint.binder
+    override fun onUnbind(intent: Intent?): Boolean { endpoint.disconnect(); return false }
     override fun onCreate() {
         super.onCreate()
+        if (ServerConfig.load(this)!=null && !ServerState.running && !ServerState.busy) ServerState.status="서버 중지됨"
+        ServerState.listeners.add(endpoint.changed)
         getSystemService(NotificationManager::class.java).createNotificationChannel(
             NotificationChannel("server","개인 서버 실행 상태",NotificationManager.IMPORTANCE_LOW))
     }
@@ -51,7 +141,7 @@ class ServerService : Service() {
                 val request=ServerState.installRequest
                 ServerState.installRequest=null
                 if(request==null) finishIfIdle()
-                else if(ServerState.busy || ServerState.running) { request.password.fill('\u0000'); finishIfIdle() }
+                else if(ServerState.busy || ServerState.running || pending) { request.password.fill('\u0000'); finishIfIdle() }
                 else {
                     cancelled=false; ServerState.busy=true; acquireWake()
                     worker.execute {
@@ -61,32 +151,28 @@ class ServerService : Service() {
                     }
                 }
             }
-            "START" -> if(!ServerState.running && !ServerState.busy) {
-                val config=ServerConfig.load(this)
-                if(config==null) { ServerState.status="먼저 Ubuntu를 설치해 주세요"; finishIfIdle() }
-                else {
-                    try {
-                        acquireWake(); closing=false
-                        ServerState.running=true; ServerState.startedAt=android.os.SystemClock.elapsedRealtime()
-                        ServerState.status=if(config.mode==EngineMode.VM) "Ubuntu 부팅 중 · 최초 부팅은 오래 걸릴 수 있어요" else "SSH 서버 시작 중"
-                        ServerState.session=Engine(this).start(config) { code ->
-                            ServerState.running=false; ServerState.sshReady=false
-                            ServerState.terminal?.hangup(); ServerState.terminal=null
-                            ServerState.status=if(closing || code==0) "서버 중지됨" else "서버 종료 · 코드 $code"
-                            ServerState.log(ServerState.status)
-                            ServerState.changed(); finishIfIdle()
-                        }
-                        handler.post(monitor)
-                    } catch(e: Exception) {
-                        ServerState.running=false; ServerState.status="시작 실패"; ServerState.log(e.message ?: "실행 오류"); finishIfIdle()
-                    }
-                }
+            "ENABLE", "DISABLE" -> {
+                val on = intent.action == "ENABLE"
+                policy.configure(on, ServerState.running && !closing)
+                policy.record(if (on) "24시간 운영 켜짐" else "24시간 운영 꺼짐")
+                if (!on && pending) { cancelRetry(); ServerState.status="복구 취소됨" }
+                finishIfIdle()
+            }
+            "START" -> if (!ServerState.running && !ServerState.busy) {
+                cancelRetry()
+                policy.want(true)
+                launchServer()
+            }
+            null, "RESUME" -> if (!ServerState.running && !ServerState.busy && !pending) {
+                closing = false
+                if (policy.resume) scheduleRecovery(if (intent==null) "서비스 재생성" else "재부팅 또는 앱 업데이트")
+                else finishIfIdle()
             }
             "STOP" -> stopServer(false)
             "FORCE_STOP" -> stopServer(true)
             "DELETE", "SET_MEMORY" -> {
                 try {
-                    ServerMaintenance.requireStopped(ServerState.busy, ServerState.running,
+                    ServerMaintenance.requireStopped(ServerState.busy || pending, ServerState.running,
                         ServerState.session?.alive == true, ServerState.terminal?.alive == true)
                     if (intent.action == "SET_MEMORY") {
                         val config = ServerConfig.load(this) ?: error("설치된 서버가 없어요.")
@@ -106,6 +192,7 @@ class ServerService : Service() {
                         worker.execute {
                             try {
                                 ServerStorage(filesDir).delete()
+                                policy.clear()
                                 ServerState.session = null; ServerState.terminal = null
                                 ServerState.sshReady = false; ServerState.startedAt = 0
                                 ServerState.status = "서버 삭제 완료 · 새로 설치할 수 있어요"
@@ -125,11 +212,18 @@ class ServerService : Service() {
             }
         }
         ServerState.changed(); updateNotification()
-        // No surprise restart after user stops the app; the dashboard shows the actual state.
-        return START_NOT_STICKY
+        return if (policy.wanted) START_STICKY else START_NOT_STICKY
+    }
+    private fun cancelRetry() {
+        handler.removeCallbacks(retry)
+        pending=false
     }
     private fun stopServer(force: Boolean) {
+        policy.want(false)
+        cancelRetry()
+        ServerState.status="서버 중지됨"
         if(!ServerState.running) { finishIfIdle(); return }
+        ServerState.status="서버 중지 중"
         closing=true
         if(force) { ServerState.session?.kill(); return }
         if(ServerConfig.load(this)?.mode==EngineMode.VM) {
@@ -154,7 +248,7 @@ class ServerService : Service() {
         if(wake?.isHeld!=true) wake=getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"PhoneServer:runtime").apply { acquire() }
     }
     private fun finishIfIdle() { handler.post {
-        if(!ServerState.running && !ServerState.busy) {
+        if(!ServerState.running && !ServerState.busy && !pending) {
             handler.removeCallbacks(monitor)
             if(wake?.isHeld==true) wake?.release()
             wake=null; stopForeground(STOP_FOREGROUND_REMOVE); stopSelf()
@@ -167,6 +261,9 @@ class ServerService : Service() {
     }
     private fun updateNotification() { getSystemService(NotificationManager::class.java).notify(1,notification()) }
     override fun onDestroy() {
+        cancelRetry()
+        ServerState.listeners.remove(endpoint.changed)
+        endpoint.destroy()
         cancelled=true; handler.removeCallbacksAndMessages(null)
         ServerState.terminal?.hangup(); ServerState.session?.terminate()
         if(wake?.isHeld==true) wake?.release()

@@ -5,10 +5,13 @@ android {
     compileSdk = 36
     defaultConfig {
         applicationId = "dev.phoneserver.app"
+        val isolated = providers.gradleProperty("isolatedPhoneTest").orNull == "true"
+        if (isolated) applicationIdSuffix = ".isolated"
+        manifestPlaceholders["appLabel"] = if (isolated) "폰서버 테스트" else "폰서버"
         minSdk = 29
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.1.2"
+        versionCode = 4
+        versionName = "0.1.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += "arm64-v8a" }
         externalNativeBuild { cmake { arguments += "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON" } }

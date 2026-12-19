@@ -32,6 +32,12 @@ data class ServerConfig(val mode: EngineMode, val version: String, val port: Int
 data class InstallRequest(val release: UbuntuRelease, val config: ServerConfig, val password: CharArray)
 
 object ServerState {
+    var enginePid = 0
+    var shellPid = 0
+    var retryPending = false
+    var uptimeMode = false
+    var events = ""
+    var remoteLog: String? = null
     @Volatile var status = "서버가 설치되지 않았어요"
     @Volatile var busy = false
     @Volatile var running = false
@@ -48,7 +54,7 @@ object ServerState {
         while (messages.size > 100) messages.removeFirst()
         changed()
     }
-    @Synchronized fun logs() = messages.joinToString("\n")
+    @Synchronized fun logs() = remoteLog ?: messages.joinToString("\n")
     @Synchronized fun clearLogs() { messages.clear() }
     fun changed() { listeners.forEach { it() } }
 }

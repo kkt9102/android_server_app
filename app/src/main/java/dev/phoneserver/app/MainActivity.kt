@@ -70,8 +70,8 @@ class MainActivity : ComponentActivity() {
     private var latestMetrics: ProcessMetrics.Sample?=null
     private var web: WebView?=null
     private val terminalCtrl=java.util.concurrent.atomic.AtomicBoolean(false)
-    private var subscribedSession: PtySession?=null
-    private var outputListener: ((ByteArray)->Unit)?=null
+    private val link = ServerLink(this, ::writeTerminal) { action("INSTALL") }
+    private var historyView: TextView? = null
     private val stateListener: () -> Unit={handler.post { updateState() }}
     private val ticker=object : Runnable {
         override fun run() {
@@ -82,6 +82,7 @@ class MainActivity : ComponentActivity() {
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        link.bind()
         onBackPressedDispatcher.addCallback(this,object: OnBackPressedCallback(true) {
             override fun handleOnBackPressed() { navigateBack() }
         })
@@ -97,7 +98,7 @@ class MainActivity : ComponentActivity() {
     @Deprecated("Retains non-secret draft only") override fun onRetainCustomNonConfigurationInstance(): Any=draft
     override fun onStart() { super.onStart(); ServerState.listeners.add(stateListener); handler.post(ticker); updateState() }
     override fun onStop() { ServerState.listeners.remove(stateListener); handler.removeCallbacks(ticker); super.onStop() }
-    override fun onDestroy() { detachTerminal(); work.shutdownNow(); super.onDestroy() }
+    override fun onDestroy() { detachTerminal(); link.close(); work.shutdownNow(); super.onDestroy() }
     private fun dp(v: Int)=(v*resources.displayMetrics.density).toInt()
     private fun rounded(color: Int, radius: Int=20)=GradientDrawable().apply { setColor(color); cornerRadius=dp(radius).toFloat() }
     private fun text(value: String, size: Float=15f, color: Int=ink, bold: Boolean=false): TextView=TextView(this).apply {
@@ -276,11 +277,13 @@ class MainActivity : ComponentActivity() {
         button(body,"Ubuntu 설치 시작") {
             val release=draft.release ?: return@button
             if(password.isEmpty()) { draft.step=2; render(); return@button }
-            ServerState.installRequest=InstallRequest(release,ServerConfig(draft.mode,release.version,port,draft.memoryMb),password.toCharArray())
+            if (!link.prepare(InstallRequest(release,ServerConfig(draft.mode,release.version,port,draft.memoryMb),password.toCharArray()))) {
+                message("서버 연결을 기다린 후 다시 시도하세요"); return@button
+            }
             password=""; ServerState.busy=true; ServerState.status="설치 준비 중"
             // Service owns the install flag once it receives this request.
             ServerState.busy=false
-            screen="install"; action("INSTALL"); render()
+            screen="install"; render()
         }
         button(body,"설정 수정",false) { draft.step=2; render() }
     }
@@ -312,8 +315,8 @@ class MainActivity : ComponentActivity() {
             gap(this,8); addView(text("휴대폰 전체 RAM ${gib(guide.totalBytes)}GiB · VM 설정 최대 ${guide.maximumMb/1024}GiB\n삭제·재설치 없이 버튼으로 RAM을 변경할 수 있어요. 현재 여유 RAM과 추천값은 변경 화면에서 확인하세요.",14f,muted))
             button(this,"가상머신 메모리 변경",false) { changeVmMemory(config) }.isEnabled=!ServerState.busy
         }
-        button(body,if(ServerState.running) "서버 안전하게 중지" else "서버 시작") {
-            action(if(ServerState.running) "STOP" else "START"); handler.postDelayed({ render() },300)
+        button(body,if(ServerState.retryPending) "자동 복구 취소" else if(ServerState.running) "서버 안전하게 중지" else "서버 시작") {
+            action(if(ServerState.running || ServerState.retryPending) "STOP" else "START"); handler.postDelayed({ render() },300)
         }.isEnabled=!ServerState.busy
         if(ServerState.running) {
             button(body,"터미널 열기 · TUI",false) { screen="terminal"; render() }
@@ -322,6 +325,20 @@ class MainActivity : ComponentActivity() {
                     .setNegativeButton("취소",null).setPositiveButton("강제 중지") { _,_ -> action("FORCE_STOP") }.show()
             }
         }
+        card {
+            val toggle = Switch(this@MainActivity).apply {
+                text = "24시간 운영 모드"
+                textSize = 17f
+                isChecked = ServerState.uptimeMode
+                isEnabled = !ServerState.busy
+                setOnCheckedChangeListener { _, on -> action(if (on) "ENABLE" else "DISABLE") }
+            }
+            addView(toggle)
+            gap(this,8)
+            addView(text("서버 시작 후 비정상 종료 시 최대 3회 복구합니다. 재부팅 후 잠금 해제 또는 앱 업데이트 후에도 다시 시작해요. 직접 중지하면 자동으로 켜지지 않아요. VM은 SSH 지연만으로 재시작하지 않아요.",14f,muted))
+            historyView = text(ServerState.events,12f,muted)
+            addView(historyView)
+        }
         button(body,"SSH 접속 방법",false) { screen="ssh"; render() }
         button(body,"절전 설정 확인",false) { screen="power"; render() }
         button(body,"${config.mode.title} 완전 삭제",false) { confirmServerDeletion() }.isEnabled=!ServerState.busy
@@ -329,8 +346,8 @@ class MainActivity : ComponentActivity() {
         updateStats()
     }
     private fun maintenanceReady(): Boolean = runCatching {
-        ServerMaintenance.requireStopped(ServerState.busy,ServerState.running,
-            ServerState.session?.alive==true,ServerState.terminal?.alive==true)
+        ServerMaintenance.requireStopped(ServerState.busy || ServerState.retryPending,ServerState.running,
+            ServerState.enginePid>0,ServerState.shellPid>0)
     }.onFailure { message(it.message ?: "서버를 먼저 중지해 주세요.") }.isSuccess
 
     private fun confirmServerDeletion() {
@@ -355,8 +372,8 @@ class MainActivity : ComponentActivity() {
         val recommendation=guide.recommendedMb?.let { "현재 여유 기준 시작 추천  ${it/1024}GiB (${it}MB)" }
             ?: "현재 여유 기준 추천값 없음 · 다른 앱을 닫고 서버를 중지한 뒤 다시 확인하세요."
         memoryAdviceView?.text="$recommendation\n선택한 RAM  ${(memoryChoiceMb ?: 0)/1024}GiB\n추천은 현재 여유 RAM에서 1GiB를 더 남기는 최대 2GiB의 시작값이에요. 서버 실행 중 여유량에는 현재 VM 사용량도 반영돼요. 운영 중에는 메모리 상태가 달라질 수 있어요."
-        memoryStartButton?.isEnabled=!ServerState.busy && !ServerState.running &&
-            ServerState.session?.alive!=true && ServerState.terminal?.alive!=true &&
+        memoryStartButton?.isEnabled=!ServerState.busy && !ServerState.retryPending && !ServerState.running &&
+            ServerState.enginePid==0 && ServerState.shellPid==0 &&
             memoryChoiceMb!=null && memoryChoiceMb==ServerConfig.load(this)?.memoryMb
     }
     private fun memoryScreen() {
@@ -365,7 +382,7 @@ class MainActivity : ComponentActivity() {
         val guide=memoryGuide()
         val values=guide.options
         if(memoryChoiceMb !in values) memoryChoiceMb=values.firstOrNull()
-        val stopped=!ServerState.busy && !ServerState.running && ServerState.session?.alive!=true && ServerState.terminal?.alive!=true
+        val stopped=!ServerState.busy && !ServerState.retryPending && !ServerState.running && ServerState.enginePid==0 && ServerState.shellPid==0
         header("삭제 없이 RAM 변경","Ubuntu·프로그램·DB·설정은 그대로 유지돼요. 터미널 입력은 필요 없어요.")
         card {
             memoryInfoView=text("",14f); addView(memoryInfoView)
@@ -432,18 +449,23 @@ class MainActivity : ComponentActivity() {
         val temperature=(battery?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE,0) ?: 0)/10f
         val elapsed=if(ServerState.running) (SystemClock.elapsedRealtime()-ServerState.startedAt)/1000 else 0
         val pss=getSystemService(ActivityManager::class.java).getProcessMemoryInfo(intArrayOf(android.os.Process.myPid())).firstOrNull()?.totalPss ?: 0
-        if(ServerState.running && !metricsPending && !work.isShutdown) ServerState.session?.let { session ->
+        if(ServerState.running && !metricsPending && !work.isShutdown) ServerState.enginePid.takeIf { it > 0 }?.let { pid ->
             metricsPending=true
-            val terminalPid=ServerState.terminal?.pid
+            val terminalPid=ServerState.shellPid.takeIf { it>0 }
             work.execute {
-                val value=metrics.sample(session.pid,terminalPid)
+                val value=metrics.sample(pid,terminalPid)
                 handler.post { latestMetrics=value; metricsPending=false }
             }
         }
         val sample=if(ServerState.running) latestMetrics else null
         val cpu=sample?.cpu?.let { String.format(java.util.Locale.KOREA,"%.1f%%",it) } ?: "측정 대기"
         val runtime=sample?.let { "엔진 CPU  $cpu (코어 1개 = 100%)\n엔진 RSS 합계  ${it.rssBytes/1048576}MB · ${it.processCount}개 프로세스" } ?: "엔진 사용량  ${if(ServerState.running) "접근 제한 또는 측정 대기" else "서버 중지됨"}"
-        statsView?.text="전체 RAM  ${gib(info.totalMem-info.availMem)} / ${gib(info.totalMem)}GB\n휴대폰 저장 공간  ${gib(filesDir.usableSpace)}GB 남음\n앱 메모리  ${pss/1024}MB (게스트 프로세스 제외)\n$runtime\n배터리  ${if(level>=0 && scale>0) level*100/scale else "—"}% · ${temperature}°C\n서버 실행  ${elapsed/3600}시간 ${elapsed%3600/60}분\nRSS는 공유 메모리를 중복 포함할 수 있고, Android 제한으로 수집 범위가 달라져요."
+        val warning = when {
+            info.lowMemory -> "메모리 부족 · 실행 중인 작업을 줄이세요"
+            getSystemService(PowerManager::class.java).currentThermalStatus >= PowerManager.THERMAL_STATUS_SEVERE -> "기기 과열 · 부하를 줄이세요"
+            else -> ""
+        }
+        statsView?.text="전체 RAM  ${gib(info.totalMem-info.availMem)} / ${gib(info.totalMem)}GB\n휴대폰 저장 공간  ${gib(filesDir.usableSpace)}GB 남음\n화면 프로세스  ${pss/1024}MB (게스트 프로세스 제외)\n$runtime\n배터리  ${if(level>=0 && scale>0) level*100/scale else "—"}% · ${temperature}°C\n서버 실행  ${elapsed/3600}시간 ${elapsed%3600/60}분\nRSS는 공유 메모리를 중복 포함할 수 있고, Android 제한으로 수집 범위가 달라져요.\n$warning"
     }
     private fun sshScreen() {
         val config=ServerConfig.load(this) ?: return
@@ -520,18 +542,12 @@ class MainActivity : ComponentActivity() {
         val top=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; setPadding(dp(16),0,dp(16),dp(8)); gravity=Gravity.CENTER_VERTICAL }
         val back=text("‹ 서버",16f,bold=true).apply { setPadding(dp(8),dp(12),dp(20),dp(12)); setOnClickListener { screen="dashboard"; render() } }
         top.addView(back); top.addView(text(if(config.mode==EngineMode.VM) "Ubuntu 시리얼 콘솔" else "Ubuntu 터미널",14f,muted)); container.addView(top)
-        val session=if(config.mode==EngineMode.VM) ServerState.session else {
-            if(ServerState.terminal?.alive!=true) runCatching { Engine(this).openTerminal { ServerState.log("터미널 세션이 종료되었어요.") } }.onSuccess { ServerState.terminal=it }.onFailure { message(it.message ?: "터미널 오류") }
-            ServerState.terminal
-        }
-        if(session==null) { screen="dashboard"; render(); return }
-        subscribedSession=session
         var ctrlIndicator: TextView?=null
         fun deliver(value: String) {
             val control=value.length==1 && terminalCtrl.getAndSet(false)
             val data=if(control) (value[0].uppercaseChar().code and 31).toChar().toString() else value
             if(control) handler.post { ctrlIndicator?.setTextColor(if(terminalCtrl.get()) green else Color.WHITE) }
-            session.send(data.toByteArray())
+            handler.post { link.send(data.toByteArray()) }
         }
         val view=TerminalWebView(this,::deliver).apply {
             setBackgroundColor(Color.rgb(16,28,32)); settings.javaScriptEnabled=true
@@ -542,13 +558,9 @@ class MainActivity : ComponentActivity() {
             }
             addJavascriptInterface(object {
                 @JavascriptInterface fun input(value: String) { deliver(value) }
-                @JavascriptInterface fun resize(cols: Int,rows: Int) { session.resize(cols,rows) }
+                @JavascriptInterface fun resize(cols: Int,rows: Int) { handler.post { link.resize(cols,rows) } }
                 @JavascriptInterface fun ready() { handler.post {
-                    outputListener?.let { session.listeners.remove(it) }
-                    outputListener={ bytes -> handler.post { if(web===this@apply) writeTerminal(bytes) } }
-                    // Subscribe before replay. Output is only retained in bounded process memory.
-                    outputListener?.let { session.listeners.add(it) }
-                    session.history().forEach { writeTerminal(it) }
+                    if(web===this@apply) { link.attach(); evaluateJavascript("fit()",null) }
                 } }
             },"PhoneTerminal")
         }
@@ -568,7 +580,7 @@ class MainActivity : ComponentActivity() {
     private fun writeTerminal(bytes: ByteArray) { web?.evaluateJavascript("window.writeBase64('${Base64.encodeToString(bytes,Base64.NO_WRAP)}')",null) }
     private fun detachTerminal() {
         terminalCtrl.set(false)
-        outputListener?.let { subscribedSession?.listeners?.remove(it) }; outputListener=null; subscribedSession=null
+        link.detach()
         web?.removeJavascriptInterface("PhoneTerminal"); web?.destroy(); web=null
     }
     private fun updateState() {
@@ -578,16 +590,19 @@ class MainActivity : ComponentActivity() {
         }
         if(screen=="install" && !ServerState.busy && ServerConfig.load(this)!=null) { screen="dashboard"; render(); return }
         if(screen=="install" && !ServerState.busy && ServerState.status=="설치 실패" && logsView?.text.toString()!=ServerState.logs()) { render(); return }
+        if (screen=="terminal" && !ServerState.running) { screen="dashboard"; render(); return }
+        if (screen=="setup" && ServerState.busy && !ServerState.status.contains("삭제")) { screen="install"; render(); return }
+        historyView?.text=ServerState.events
         statusView?.text=ServerState.status
         progressView?.apply { isIndeterminate=ServerState.progress<0; if(ServerState.progress>=0) progress=ServerState.progress }
         logsView?.text=ServerState.logs()
         if(screen in listOf("dashboard","memory")) {
-            val tag="${ServerState.running}:${ServerState.sshReady}:${ServerState.busy}:${ServerConfig.load(this)?.memoryMb}"
+            val tag="${ServerState.retryPending}:${ServerState.uptimeMode}:${ServerState.running}:${ServerState.sshReady}:${ServerState.busy}:${ServerConfig.load(this)?.memoryMb}"
             if(container.tag!=tag) { render(); container.tag=tag }
         }
     }
     private fun action(value: String, memoryMb: Int? = null) {
-        if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)
+        if(value in listOf("START","INSTALL") && Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS),11)
         runCatching { startForegroundService(Intent(this,ServerService::class.java).setAction(value).apply {
             if(memoryMb!=null) putExtra("memoryMb",memoryMb)

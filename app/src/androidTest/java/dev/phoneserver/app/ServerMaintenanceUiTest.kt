@@ -89,7 +89,7 @@ class ServerMaintenanceUiTest {
     private fun scrollTo(text: String, direction: Int=AccessibilityNodeInfo.ACTION_SCROLL_FORWARD) {
         repeat(12) {
             if(node(text,true)?.isVisibleToUser==true) return
-            val root=InstrumentationRegistry.getInstrumentation().uiAutomation.rootInActiveWindow ?: return@repeat
+            val root=InstrumentationRegistry.getInstrumentation().uiAutomation.rootInActiveWindow ?: run { SystemClock.sleep(150); return@repeat }
             fun scroll(node: AccessibilityNodeInfo): Boolean {
                 if(node.isScrollable && node.performAction(direction)) return true
                 for(i in 0 until node.childCount) if(node.getChild(i)?.let { scroll(it) }==true) return true
