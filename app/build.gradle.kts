@@ -1,17 +1,27 @@
+import java.security.KeyStore
+import java.security.MessageDigest
+
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
+
+val isolated = providers.gradleProperty("isolatedPhoneTest").orNull == "true"
+val continuity = providers.gradleProperty("continuity").orNull == "true"
+check(!(isolated && continuity))
+val signingFile = providers.gradleProperty("phoneServerKeystore").orNull?.let { file(it) }
+    ?: File(System.getProperty("user.home"), "Library/Application Support/PhoneServer/Signing/github-v013.keystore")
+val certificatePin = rootProject.file("gradle/github-signing.sha256").readText().trim()
 
 android {
     namespace = "dev.phoneserver.app"
     compileSdk = 36
     defaultConfig {
         applicationId = "dev.phoneserver.app"
-        val isolated = providers.gradleProperty("isolatedPhoneTest").orNull == "true"
+        if (continuity) applicationIdSuffix = ".continuity"
         if (isolated) applicationIdSuffix = ".isolated"
-        manifestPlaceholders["appLabel"] = if (isolated) "폰서버 테스트" else "폰서버"
+        manifestPlaceholders["appLabel"] = if (isolated) "폰서버 테스트" else if (continuity) "폰서버 24" else "폰서버"
         minSdk = 29
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.1.3"
+        versionCode = 5
+        versionName = "0.1.4"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += "arm64-v8a" }
         externalNativeBuild { cmake { arguments += "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON" } }
@@ -21,9 +31,41 @@ android {
     packaging { jniLibs { useLegacyPackaging = true } }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
-    buildTypes { release { isMinifyEnabled = false } }
+    // Keep the original preview certificate without using the regenerable SDK path.
+    val github = signingConfigs.create("github") {
+        initWith(signingConfigs.getByName("debug"))
+        storeFile = signingFile
+    }
+    buildTypes {
+        debug {
+            if (continuity) signingConfig = github
+            else if (!isolated) applicationIdSuffix = ".dev"
+        }
+        release {
+            isMinifyEnabled = false
+            signingConfig = github
+        }
+    }
     lint { abortOnError = true }
 }
+
+val verifyGithubSigner = tasks.register("verifyGithubSigner") {
+    val signing = android.signingConfigs.getByName("github")
+    doLast {
+        check(!isolated) { "테스트 패키지는 배포할 수 없습니다." }
+        check(signingFile.isFile) { "고정 서명키가 없습니다. 기존 키를 복원하세요. 새 키를 만들지 마세요." }
+        val fingerprint = runCatching {
+            val store = KeyStore.getInstance(signingFile, signing.storePassword!!.toCharArray())
+            check(store.isKeyEntry(signing.keyAlias))
+            val certificate = store.getCertificate(signing.keyAlias)
+            MessageDigest.getInstance("SHA-256").digest(certificate.encoded).joinToString("") { "%02x".format(it) }
+        }.getOrNull()
+        check(fingerprint == certificatePin) { "v0.1.3 공개 인증서와 일치하지 않습니다. 서명을 중단합니다." }
+    }
+}
+
+tasks.matching { it.name == "preReleaseBuild" || (continuity && it.name == "preDebugBuild") }
+    .configureEach { dependsOn(verifyGithubSigner) }
 
 dependencies {
     implementation("androidx.activity:activity-ktx:1.10.1")

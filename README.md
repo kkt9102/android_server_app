@@ -50,6 +50,19 @@ APK의 개발용·시험용 여부와 서명 정보, 알려진 제한은 각 릴
 기존 설치 위에 업데이트하려면 패키지와 서명이 일치해야 합니다. 앱을 삭제하면 내부 서버 데이터도 함께 삭제됩니다.
 서명이 다른 APK는 기존 앱 위에 설치할 수 없습니다. 릴리즈노트에 서명 변경 안내가 있으면 **서버 데이터를 외부에 백업하기 전까지 기존 앱을 삭제하지 마세요.**
 
+### 데이터 유지 업데이트
+
+설치한 앱 이름과 일치하는 APK를 선택하세요. **폰서버**와 **폰서버 24**는 저장 공간이 분리된 앱입니다. 동일한 서명이라도 다른 패키지를 설치하면 기존 서버가 보이지 않습니다.
+
+| 설치된 앱 | 업데이트에 사용할 패키지 |
+|---|---|
+| 폰서버 v0.1.3부터 | 기본판 `dev.phoneserver.app` |
+| 폰서버 24 | 전환판 `dev.phoneserver.app.continuity` |
+
+기존 v0.1.2와 v0.1.3의 서명이 다릅니다. 이전 서명키가 없다면 덮어쓸 수 없습니다. 전환판 설치만으로 기존 앱 데이터가 복사되지는 않습니다. 두 앱의 서버가 같은 포트를 쓰면 동시에 시작하지 마세요.
+
+업데이트 전에는 중요한 데이터를 외부에 백업하고 서버를 안전하게 중지하세요. APK를 열어 **업데이트**를 선택하고 설치가 끝나면 서버를 시작하세요. 수동으로 중지한 서버는 자동으로 시작되지 않습니다.
+
 ### APK가 계속 ‘설치 중’일 때
 
 Android의 APK 설치 화면은 앱이 실행되기 전 단계입니다. 앱 안의 Ubuntu 다운로드·설치와 구분해 주세요.
@@ -239,6 +252,24 @@ python3 scripts/prepare_runtime.py
 
 SDK 경로는 로컬 `local.properties` 또는 `ANDROID_HOME`으로 지정합니다.
 실행 엔진은 빌드 시 APK에 포함하고 Ubuntu 이미지는 설치할 때 공식 서버에서 다운로드합니다.
+
+### 배포 서명 검증
+
+일반 디버그 빌드의 패키지는 `.dev`로 끝납니다. 배포판은 v0.1.3의 공개 인증서 SHA-256 지문을 `gradle/github-signing.sha256`과 비교합니다. 기존 키가 없으면 서명 빌드가 중단됩니다. 지문을 바꾸거나 키를 재생성하면 기존 설치와의 호환성이 사라집니다.
+
+서명 담당자는 프로젝트 외부에 보관한 키 파일 경로를 개인 Gradle 속성 `phoneServerKeystore`로 지정할 수 있습니다. 키와 개인 설정은 저장소에 올리지 마세요. 같은 패키지를 배포할 때마다 `versionCode`를 올리세요. Android SDK의 `apksigner`와 `aapt`를 PATH에 추가하거나 감사 명령에 `--build-tools`로 SDK 빌드 도구 디렉터리를 지정하세요.
+
+```sh
+# 기본판
+./gradlew :app:assembleRelease
+python3 scripts/audit_release.py --apk app/build/outputs/apk/release/app-release.apk
+
+# 전환판은 기본판을 별도 보관한 후 빌드합니다.
+./gradlew -Pcontinuity=true :app:assembleRelease
+python3 scripts/audit_release.py --continuity --apk app/build/outputs/apk/release/app-release.apk
+```
+
+두 명령은 같은 출력 파일을 사용합니다. 배포할 때는 두 APK의 이름을 명확히 구분하세요. 전환판 디버그 빌드는 데이터 이전 작업 전용이며 배포하지 않습니다. 현재 고정한 인증서는 GitHub 프리뷰용입니다. Google Play용 서명 계획은 별도로 수립해야 합니다.
 
 ## 라이센스
 

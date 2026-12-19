@@ -11,6 +11,8 @@ import zipfile
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser()
 parser.add_argument('--apk',type=pathlib.Path)
+parser.add_argument('--build-tools',type=pathlib.Path,help='Android SDK build-tools directory with apksigner and aapt')
+parser.add_argument('--continuity',action='store_true',help='Check the separate PhoneServer 24 package')
 parser.add_argument('--staged',action='store_true')
 args=parser.parse_args()
 secret_patterns=[rb'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----',rb'gh[pousr]_[A-Za-z0-9]{36,}',rb'github_pat_[A-Za-z0-9_]{50,}',rb'AKIA[0-9A-Z]{16}']
@@ -39,6 +41,18 @@ if args.staged:
     print('Staged files reviewed:',len(names))
 
 if args.apk:
+    def sdk_command(tool, *options):
+        binary = str(args.build_tools / tool) if args.build_tools else tool
+        return subprocess.check_output([binary, *options, str(args.apk)], text=True)
+    certs = sdk_command('apksigner','verify','--print-certs')
+    digests = re.findall(r'^Signer #\d+ certificate SHA-256 digest: ([a-fA-F0-9]+)$',certs,re.M)
+    expected_signer = (ROOT/'gradle/github-signing.sha256').read_text().strip()
+    if [digest.lower() for digest in digests] != [expected_signer]:
+        errors.append('APK signer differs from v0.1.3')
+    metadata = sdk_command('aapt','dump','badging')
+    app_id = 'dev.phoneserver.app' + ('.continuity' if args.continuity else '')
+    if not metadata.startswith(f"package: name='{app_id}' ") or 'application-debuggable' in metadata:
+        errors.append('Wrong package or debuggable APK')
     manifest=json.loads((ROOT/'app/src/main/assets/runtime-manifest.json').read_text())
     expected={'lib/arm64-v8a/'+row['file'] for row in manifest} | {'lib/arm64-v8a/libphoneserver.so'}
     with zipfile.ZipFile(args.apk) as archive:
