@@ -66,8 +66,8 @@ internal object GithubReleases {
 internal class UpdateChannel(private val activity: MainActivity, private val worker: Executor) {
     private val pkg = activity.packageName
     val title = when (pkg) {
-        "dev.phoneserver.app" -> "폰서버 기본판"
-        "dev.phoneserver.app.continuity" -> "폰서버 24 전환판"
+        "dev.phoneserver.app" -> "Re:Phone 기본판"
+        "dev.phoneserver.app.continuity" -> "Re:Phone 24 전환판"
         else -> "개발용"
     }
     val notice = "버전 확인을 누르면 GitHub에서 같은 판의 공개 릴리즈와 프리릴리즈를 조회해요. 프로젝트 파일은 보내지 않아요."

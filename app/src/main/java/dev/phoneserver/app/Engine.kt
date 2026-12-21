@@ -141,7 +141,7 @@ class Engine(private val context: Context, private val downloadImage: (UbuntuRel
                   PermitEmptyPasswords no
             runcmd:
               - [systemctl, restart, ssh]
-            final_message: "PhoneServer Ubuntu ready"
+            final_message: "Re:Phone Ubuntu ready"
         """.trimIndent()+"\n", "instance-id: phoneserver-${java.util.UUID.randomUUID()}\nlocal-hostname: phoneserver\n")
         val completed=File(staging,"vm").apply { mkdirs() }
         check(image.renameTo(File(completed,"disk.qcow2")))

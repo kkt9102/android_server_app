@@ -52,7 +52,7 @@ class UpdateMenu(private val activity: MainActivity, worker: Executor, private v
             isAllCaps = false
             setTextColor(ink)
             background = GradientDrawable().apply {
-                cornerRadius = dp(14).toFloat()
+                cornerRadius = 8.4f * activity.resources.displayMetrics.density
                 setColor(if (primary) Color.rgb(182,241,138) else Color.rgb(239,244,238))
             }
             panel.addView(this,LinearLayout.LayoutParams(-1,dp(48)).apply { topMargin=dp(8) })

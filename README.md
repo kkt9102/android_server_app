@@ -1,4 +1,4 @@
-# 폰서버 · PhoneServer
+# Re:Phone
 
 안드로이드 휴대폰에 Ubuntu를 설치하고 SSH 서버를 관리하는 앱입니다.
 터미널 명령어를 직접 입력하지 않아도 설치 방식·Ubuntu 버전·비밀번호·SSH 포트를 화면에서 설정할 수 있습니다.
@@ -7,7 +7,7 @@
 
 ## 화면
 
-실제 앱 화면입니다. 아래 배터리·메모리 수치는 촬영한 테스트 기기의 값입니다.
+Android 에뮬레이터에서 촬영한 앱 화면입니다. 서버 설정은 예시이며 배터리·메모리 수치는 테스트 환경에 따라 달라집니다.
 
 | 설치 방식 선택 | 서버 대시보드 |
 |:---:|:---:|
@@ -43,7 +43,7 @@ Galaxy Note10+ 5G(Android 12) 실기기에서 APK 설치와 앱 실행을, Andro
 
 1. [Releases](https://github.com/kkt9102/android_server_app/releases)에서 ARM64 APK를 다운로드합니다.
 2. 휴대폰에서 APK를 엽니다. Android에서 요청하면 APK를 연 브라우저·파일 앱의 **이 출처 허용**을 켭니다.
-3. 설치를 마친 뒤 **폰서버**를 실행합니다.
+3. 설치를 마친 뒤 **Re:Phone**을 실행합니다.
 4. 서버 상태 알림을 확인할 수 있도록 알림 권한을 허용합니다.
 
 APK의 개발용·시험용 여부와 서명 정보, 알려진 제한은 각 릴리즈노트에서 확인하세요.
@@ -59,16 +59,16 @@ APK의 개발용·시험용 여부와 서명 정보, 알려진 제한은 각 릴
 - **앱 스토어 · 준비 중**은 비활성 상태입니다.
 - 더 높은 버전이 있으면 **APK 받기**가 표시됩니다. 실행 중인 서버를 안전하게 중지하고 설치·삭제나 자동 복구가 끝난 뒤 다운로드하세요. 브라우저에서 파일을 받은 뒤 Android 설치 화면에서 **업데이트**를 선택합니다.
 
-<img src="docs/screenshots/version-check.png" width="320" alt="폰서버 24에서 설치 버전과 GitHub 릴리즈, 준비 중인 스토어 버튼 확인">
+<img src="docs/screenshots/version-check.png" width="320" alt="Re:Phone 24에서 설치 버전과 GitHub 릴리즈, 준비 중인 스토어 버튼 확인">
 
 ### 데이터 유지 업데이트
 
-설치한 앱 이름과 일치하는 APK를 선택하세요. **폰서버**와 **폰서버 24**는 저장 공간이 분리된 앱입니다. 동일한 서명이라도 다른 패키지를 설치하면 기존 서버가 보이지 않습니다.
+기존 폰서버는 Re:Phone 기본판, 폰서버 24는 Re:Phone 24 전환판에 해당합니다. 설치한 앱 이름과 일치하는 APK를 선택하세요. **Re:Phone**과 **Re:Phone 24**는 저장 공간이 분리된 앱입니다. 동일한 서명이라도 다른 패키지를 설치하면 기존 서버가 보이지 않습니다.
 
 | 설치된 앱 | 업데이트에 사용할 패키지 |
 |---|---|
-| 폰서버 v0.1.3부터 | 기본판 `dev.phoneserver.app` |
-| 폰서버 24 | 전환판 `dev.phoneserver.app.continuity` |
+| Re:Phone v0.1.3부터 | 기본판 `dev.phoneserver.app` |
+| Re:Phone 24 | 전환판 `dev.phoneserver.app.continuity` |
 
 기존 v0.1.2와 v0.1.3의 서명이 다릅니다. 이전 서명키가 없다면 덮어쓸 수 없습니다. 전환판 설치만으로 기존 앱 데이터가 복사되지는 않습니다. 두 앱의 서버가 같은 포트를 쓰면 동시에 시작하지 마세요.
 
@@ -170,7 +170,7 @@ ssh -p 8022 -L 3000:127.0.0.1:3000 root@휴대폰_IP
 
 1. 앱의 **절전 설정 확인** 화면에서 앱 설정으로 이동합니다.
 2. 배터리 사용을 **제한 없음**으로 설정합니다. 기기에 따라 명칭이 다를 수 있습니다.
-3. Galaxy에서는 배터리의 **백그라운드 사용 제한 → 절전 상태로 전환하지 않을 앱**에 폰서버를 추가합니다.
+3. Galaxy에서는 배터리의 **백그라운드 사용 제한 → 절전 상태로 전환하지 않을 앱**에 Re:Phone을 추가합니다.
 4. VPN을 사용한다면 해당 VPN 앱의 절전 설정도 확인합니다.
 5. 화면을 끈 뒤 PC에서 SSH를 다시 연결해 확인합니다.
 
@@ -218,7 +218,7 @@ Ubuntu의 `free -h`에서 약 `1.9GiB`가 보이면 VM에 약 2048MB를 할당�
 |:---:|:---:|
 | <img src="docs/screenshots/memory.png" width="320" alt="휴대폰 RAM과 VM 설정 최대를 보여주는 RAM 변경 화면"> | <img src="docs/screenshots/memory-controls.png" width="320" alt="RAM 추천값과 저장·서버 시작을 안내하는 화면"> |
 
-위 화면은 RAM 4GB로 구성한 테스트 에뮬레이터의 실제 화면입니다. 사용자의 12GB 휴대폰 측정값이 아닙니다. 메모리 조회의 의미는 [Android 공식 API](https://developer.android.com/reference/android/app/ActivityManager.MemoryInfo)를 참고하세요.
+위 화면은 테스트 에뮬레이터의 실제 화면입니다. 사용자의 12GB 휴대폰 측정값이 아닙니다. 메모리 조회의 의미는 [Android 공식 API](https://developer.android.com/reference/android/app/ActivityManager.MemoryInfo)를 참고하세요.
 
 ### Ubuntu / 가상머신 완전 삭제
 

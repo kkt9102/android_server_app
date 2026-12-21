@@ -282,7 +282,7 @@ class ServerService : Service() {
     private fun notification(): Notification {
         val pending=PendingIntent.getActivity(this,0,Intent(this,MainActivity::class.java),PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         return Notification.Builder(this,"server").setSmallIcon(dev.phoneserver.app.R.drawable.ic_server)
-            .setContentTitle("폰서버").setContentText(ServerState.status).setContentIntent(pending).setOngoing(true).build()
+            .setContentTitle("Re:Phone").setContentText(ServerState.status).setContentIntent(pending).setOngoing(true).build()
     }
     private fun updateNotification() { getSystemService(NotificationManager::class.java).notify(1,notification()) }
     override fun onDestroy() {

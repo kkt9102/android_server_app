@@ -17,11 +17,11 @@ android {
         applicationId = "dev.phoneserver.app"
         if (continuity) applicationIdSuffix = ".continuity"
         if (isolated) applicationIdSuffix = ".isolated"
-        manifestPlaceholders["appLabel"] = if (isolated) "폰서버 테스트" else if (continuity) "폰서버 24" else "폰서버"
+        manifestPlaceholders["appLabel"] = if (isolated) "Re:Phone 테스트" else if (continuity) "Re:Phone 24" else "Re:Phone"
         minSdk = 29
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.1.6"
+        versionCode = 8
+        versionName = "0.1.7"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += "arm64-v8a" }
         externalNativeBuild { cmake { arguments += "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON" } }

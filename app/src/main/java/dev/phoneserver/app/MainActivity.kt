@@ -102,7 +102,7 @@ class MainActivity : ComponentActivity() {
     override fun onStop() { ServerState.listeners.remove(stateListener); handler.removeCallbacks(ticker); super.onStop() }
     override fun onDestroy() { updates.close(); detachTerminal(); link.close(); work.shutdownNow(); super.onDestroy() }
     private fun dp(v: Int)=(v*resources.displayMetrics.density).toInt()
-    private fun rounded(color: Int, radius: Int=20)=GradientDrawable().apply { setColor(color); cornerRadius=dp(radius).toFloat() }
+    private fun rounded(color: Int, radius: Float=12f)=GradientDrawable().apply { setColor(color); cornerRadius=radius * resources.displayMetrics.density }
     private fun text(value: String, size: Float=15f, color: Int=ink, bold: Boolean=false): TextView=TextView(this).apply {
         this.text=value; textSize=size; setTextColor(color); setLineSpacing(dp(4).toFloat(),1f)
         if(bold) setTypeface(typeface,Typeface.BOLD)
@@ -115,7 +115,7 @@ class MainActivity : ComponentActivity() {
         }
     }.apply {
         text=label; isAllCaps=false; textSize=15f; setTextColor(if(primary) ink else ink)
-        background=rounded(if(primary) green else Color.WHITE,16)
+        background=rounded(if(primary) green else Color.WHITE,9.6f)
         minHeight=dp(52); setPadding(dp(12),dp(8),dp(12),dp(8))
         setOnClickListener { action() }
         parent.addView(this,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(10) })
@@ -133,7 +133,7 @@ class MainActivity : ComponentActivity() {
         return EditText(this).apply {
             setText(value); setTextColor(ink); textSize=17f; setSingleLine(true)
             inputType=if(numeric) InputType.TYPE_CLASS_NUMBER else InputType.TYPE_CLASS_TEXT
-            setPadding(dp(12),dp(12),dp(12),dp(12)); background=rounded(bg,10)
+            setPadding(dp(12),dp(12),dp(12),dp(12)); background=rounded(bg,6f)
             parent.addView(this,LinearLayout.LayoutParams(-1,dp(54))); gap(parent,14)
         }
     }
@@ -150,10 +150,10 @@ class MainActivity : ComponentActivity() {
         }
         setContentView(container)
         val brand=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL; setPadding(dp(24),dp(16),dp(24),dp(12)) }
-        brand.addView(text("▤  폰서버",18f,bold=true),LinearLayout.LayoutParams(0,-2,1f))
+        brand.addView(text("▤  Re:Phone",18f,bold=true),LinearLayout.LayoutParams(0,-2,1f))
         brand.addView(text("버전 확인",14f,ink,true).apply {
             gravity=Gravity.CENTER
-            background=rounded(Color.WHITE,16)
+            background=rounded(Color.WHITE,9.6f)
             setPadding(dp(16),0,dp(16),0)
             setOnClickListener { updates.show() }
         },LinearLayout.LayoutParams(-2,dp(48)))
@@ -512,13 +512,13 @@ class MainActivity : ComponentActivity() {
         val pm=getSystemService(PowerManager::class.java)
         card {
             addView(text("배터리 최적화 ${if(pm.isIgnoringBatteryOptimizations(packageName)) "예외 적용됨" else "설정 확인 필요"}",18f,bold=true)); gap(this)
-            addView(text("설정에서 폰서버의 배터리 사용을 ‘제한 없음’으로 설정하세요. 기기에 따라 메뉴 이름이 달라요.",14f,muted))
+            addView(text("설정에서 Re:Phone의 배터리 사용을 ‘제한 없음’으로 설정하세요. 기기에 따라 메뉴 이름이 달라요.",14f,muted))
             button(this,"앱 설정 열기") { openSettings(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:$packageName"))) }
             button(this,"배터리 최적화 목록",false) { openSettings(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
         }
         card {
             addView(text("삼성 Galaxy 추가 설정",18f,bold=true)); gap(this)
-            addView(text("설정 → 배터리 및 디바이스 케어 → 배터리 → 백그라운드 사용 제한\n\n‘절전 상태로 전환하지 않을 앱’에 폰서버와 사용하는 VPN 앱을 추가하세요. 절전 모드도 해제하세요.\n\n화면을 항상 켜 둘 필요는 없어요. 화면을 끈 뒤 다른 기기에서 재접속해 확인하세요.",14f,muted))
+            addView(text("설정 → 배터리 및 디바이스 케어 → 배터리 → 백그라운드 사용 제한\n\n‘절전 상태로 전환하지 않을 앱’에 Re:Phone과 사용하는 VPN 앱을 추가하세요. 절전 모드도 해제하세요.\n\n화면을 항상 켜 둘 필요는 없어요. 화면을 끈 뒤 다른 기기에서 재접속해 확인하세요.",14f,muted))
         }
         button(body,"권한·상태 다시 확인",false) { render() }
     }
