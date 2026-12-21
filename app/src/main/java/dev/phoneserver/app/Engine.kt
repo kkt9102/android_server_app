@@ -24,7 +24,9 @@ class Engine(private val context: Context, private val downloadImage: (UbuntuRel
 
     fun prootCommand(directory: File = root, command: List<String>): List<String> = listOf(
         binary("proot"), "--kill-on-exit", "--link2symlink", "--sysvipc", "-0", "-r", directory.path,
-        "-b", "/dev", "-b", "/proc", "-b", "/sys", "-w", "/root",
+        "-b", "/dev", "-b", "/proc", "-b", "/sys",
+        "-b", File(files,"phone-metrics").apply { mkdirs() }.path + ":/mnt/phone-metrics",
+        "-w", "/root",
         "/usr/bin/env", "-i", "HOME=/root", "USER=root", "LOGNAME=root", "TERM=xterm-256color",
         "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin", "LANG=C.UTF-8", "TMPDIR=/tmp"
     ) + command

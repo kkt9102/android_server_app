@@ -20,8 +20,8 @@ android {
         manifestPlaceholders["appLabel"] = if (isolated) "폰서버 테스트" else if (continuity) "폰서버 24" else "폰서버"
         minSdk = 29
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.1.4"
+        versionCode = 7
+        versionName = "0.1.6"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += "arm64-v8a" }
         externalNativeBuild { cmake { arguments += "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON" } }
@@ -99,3 +99,42 @@ tasks.register("writeRuntimeDependencyManifest") {
         output.writeText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(rows)) + "\n")
     }
 }
+
+// Compare the release classpath to the artifacts checked against the upstream repositories.
+val verifyRuntimeIntegrity = tasks.register("verifyRuntimeIntegrity") {
+    val runtime = configurations.named("releaseRuntimeClasspath")
+    val pins = rootProject.file("gradle/runtime-sha256.json")
+    val firmware = rootProject.file("gradle/firmware-sha256.json")
+    val nativeManifest = file("src/main/assets/runtime-manifest.json")
+    val main = file("src/main")
+    doLast {
+        fun digest(file: File): String {
+            val sha = MessageDigest.getInstance("SHA-256")
+            file.inputStream().buffered().use { input ->
+                val buffer = ByteArray(65536)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    sha.update(buffer, 0, count)
+                }
+            }
+            return sha.digest().joinToString("") { "%02x".format(it) }
+        }
+        val json = groovy.json.JsonSlurper()
+        val expected = json.parse(pins) as Map<*, *>
+        val actual = runtime.get().resolvedConfiguration.resolvedArtifacts.associate {
+            val id = it.moduleVersion.id
+            "${id.group}:${id.name}:${id.version}:${it.file.name}" to digest(it.file)
+        }
+        check(actual == expected) { "배포 의존성 목록 또는 SHA-256이 달라졌습니다. 원본을 확인하세요." }
+        for ((path, hash) in json.parse(firmware) as Map<*, *>) {
+            check(digest(main.resolve(path.toString())) == hash) { "펌웨어 검증 실패: $path" }
+        }
+        for (row in json.parse(nativeManifest) as List<*>) {
+            val lib = row as Map<*, *>
+            val path = "jniLibs/arm64-v8a/${lib["file"]}"
+            check(digest(main.resolve(path)) == lib["sha256"]) { "네이티브 모듈 검증 실패: $path" }
+        }
+    }
+}
+tasks.matching { it.name == "preReleaseBuild" }.configureEach { dependsOn(verifyRuntimeIntegrity) }

@@ -71,6 +71,7 @@ class MainActivity : ComponentActivity() {
     private var web: WebView?=null
     private val terminalCtrl=java.util.concurrent.atomic.AtomicBoolean(false)
     private val link = ServerLink(this, ::writeTerminal) { action("INSTALL") }
+    private lateinit var updates: UpdateMenu
     private var historyView: TextView? = null
     private val stateListener: () -> Unit={handler.post { updateState() }}
     private val ticker=object : Runnable {
@@ -82,6 +83,7 @@ class MainActivity : ComponentActivity() {
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        updates = UpdateMenu(this, work) { link.synchronizedState }
         link.bind()
         onBackPressedDispatcher.addCallback(this,object: OnBackPressedCallback(true) {
             override fun handleOnBackPressed() { navigateBack() }
@@ -98,7 +100,7 @@ class MainActivity : ComponentActivity() {
     @Deprecated("Retains non-secret draft only") override fun onRetainCustomNonConfigurationInstance(): Any=draft
     override fun onStart() { super.onStart(); ServerState.listeners.add(stateListener); handler.post(ticker); updateState() }
     override fun onStop() { ServerState.listeners.remove(stateListener); handler.removeCallbacks(ticker); super.onStop() }
-    override fun onDestroy() { detachTerminal(); link.close(); work.shutdownNow(); super.onDestroy() }
+    override fun onDestroy() { updates.close(); detachTerminal(); link.close(); work.shutdownNow(); super.onDestroy() }
     private fun dp(v: Int)=(v*resources.displayMetrics.density).toInt()
     private fun rounded(color: Int, radius: Int=20)=GradientDrawable().apply { setColor(color); cornerRadius=dp(radius).toFloat() }
     private fun text(value: String, size: Float=15f, color: Int=ink, bold: Boolean=false): TextView=TextView(this).apply {
@@ -149,7 +151,13 @@ class MainActivity : ComponentActivity() {
         setContentView(container)
         val brand=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL; setPadding(dp(24),dp(16),dp(24),dp(12)) }
         brand.addView(text("▤  폰서버",18f,bold=true),LinearLayout.LayoutParams(0,-2,1f))
-        brand.addView(text("ANDROID 10+",10f,muted,true)); container.addView(brand)
+        brand.addView(text("버전 확인",14f,ink,true).apply {
+            gravity=Gravity.CENTER
+            background=rounded(Color.WHITE,16)
+            setPadding(dp(16),0,dp(16),0)
+            setOnClickListener { updates.show() }
+        },LinearLayout.LayoutParams(-2,dp(48)))
+        container.addView(brand)
         if(screen=="terminal") { terminalScreen(); return }
         body=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(24),dp(12),dp(24),dp(32)) }
         val scroll=ScrollView(this).apply { isFillViewport=true; addView(body) }

@@ -5,6 +5,8 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.IntentFilter
+import android.os.BatteryManager
 import android.content.Intent
 import android.net.LocalSocket
 import android.net.LocalSocketAddress
@@ -127,8 +129,31 @@ class ServerService : Service() {
     }
     override fun onBind(intent: Intent?): IBinder = endpoint.binder
     override fun onUnbind(intent: Intent?): Boolean { endpoint.disconnect(); return false }
+    private val temperatureTask = object : Runnable {
+        override fun run() {
+            if (ServerState.running && ServerConfig.load(this@ServerService)?.mode == EngineMode.PROOT) {
+                runCatching {
+                    val battery = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+                    val value = battery?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
+                    if (value != null && value in -300..900) {
+                        val dir = File(filesDir, "phone-metrics")
+                        val temp = File.createTempFile("battery", ".tmp", dir)
+                        try {
+                            temp.writeText(value.toString())
+                            temp.renameTo(File(dir, "battery_temp"))
+                        } finally {
+                            temp.delete()
+                        }
+                    }
+                }
+            }
+            handler.postDelayed(this, 30000L)
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
+        handler.post(temperatureTask)
         if (ServerConfig.load(this)!=null && !ServerState.running && !ServerState.busy) ServerState.status="서버 중지됨"
         ServerState.listeners.add(endpoint.changed)
         getSystemService(NotificationManager::class.java).createNotificationChannel(

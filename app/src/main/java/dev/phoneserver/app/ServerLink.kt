@@ -21,6 +21,8 @@ private fun Messenger?.postMessage(kind: Int, body: Bundle = Bundle(), reply: Me
 // Private Binder channel. The Activity owns WebView and never owns the engine.
 class ServerLink(private val activity: MainActivity, private val output: (ByteArray) -> Unit,
                  private val install: () -> Unit) : ServiceConnection {
+    var synchronizedState = false
+        private set
     private var remote: Messenger? = null
     private var attached = false
     private var cols = 90
@@ -29,6 +31,7 @@ class ServerLink(private val activity: MainActivity, private val output: (ByteAr
         val b = msg.data
         when (msg.what) {
             STATE -> with(ServerState) {
+                synchronizedState = true
                 status = b.getString("status").orEmpty()
                 running = b.getBoolean("running")
                 busy = b.getBoolean("busy")
@@ -57,6 +60,7 @@ class ServerLink(private val activity: MainActivity, private val output: (ByteAr
     }
     override fun onServiceDisconnected(name: ComponentName) {
         remote = null
+        synchronizedState = false
         ServerState.status = "서버 상태 다시 확인 중"
         ServerState.running = false
         ServerState.sshReady = false
