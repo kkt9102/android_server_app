@@ -30,11 +30,11 @@ Only releaseRuntimeClasspath artifacts are listed. Test-only dependencies are ex
 | androidx.tracing:tracing | 1.0.0 | The Apache Software License, Version 2.0 |
 | androidx.versionedparcelable:versionedparcelable | 1.1.1 | Apache License 2.0 |
 | com.google.guava:listenablefuture | 1.0 | Apache License 2.0 |
-| commons-codec:commons-codec | 1.17.2 | Apache License 2.0 |
-| commons-io:commons-io | 2.16.1 | Apache License 2.0 |
-| org.apache.commons:commons-compress | 1.27.1 | Apache License 2.0 |
-| org.apache.commons:commons-lang3 | 3.16.0 | Apache License 2.0 |
-| org.jetbrains.kotlin:kotlin-stdlib | 2.1.20 | Apache License 2.0 |
+| commons-codec:commons-codec | 1.19.0 | Apache License 2.0 |
+| commons-io:commons-io | 2.20.0 | Apache License 2.0 |
+| org.apache.commons:commons-compress | 1.28.0 | Apache License 2.0 |
+| org.apache.commons:commons-lang3 | 3.18.0 | Apache License 2.0 |
+| org.jetbrains.kotlin:kotlin-stdlib | 2.4.20 | Apache-2.0 |
 | org.jetbrains.kotlin:kotlin-stdlib-jdk7 | 1.8.20 | The Apache License, Version 2.0 |
 | org.jetbrains.kotlin:kotlin-stdlib-jdk8 | 1.8.20 | Apache License 2.0 |
 | org.jetbrains.kotlinx:kotlinx-coroutines-android | 1.7.3 | Apache License 2.0 |

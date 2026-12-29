@@ -20,17 +20,19 @@ android {
         manifestPlaceholders["appLabel"] = if (isolated) "Re:Phone 테스트" else if (continuity) "Re:Phone 24" else "Re:Phone"
         minSdk = 29
         targetSdk = 36
-        versionCode = 8
-        versionName = "0.1.7"
+        versionCode = 9
+        versionName = "0.1.8"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += "arm64-v8a" }
         externalNativeBuild { cmake { arguments += "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON" } }
     }
     ndkVersion = "27.1.12297006"
     externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt"); version = "3.22.1" } }
-    packaging { jniLibs { useLegacyPackaging = true } }
+    packaging {
+        jniLibs { useLegacyPackaging = true }
+        resources.merges.add("META-INF/LICENSE.md")
+    }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
-    kotlinOptions { jvmTarget = "17" }
     // Keep the original preview certificate without using the regenerable SDK path.
     val github = signingConfigs.create("github") {
         initWith(signingConfigs.getByName("debug"))
@@ -48,6 +50,8 @@ android {
     }
     lint { abortOnError = true }
 }
+
+kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 
 val verifyGithubSigner = tasks.register("verifyGithubSigner") {
     val signing = android.signingConfigs.getByName("github")
@@ -69,13 +73,14 @@ tasks.matching { it.name == "preReleaseBuild" || (continuity && it.name == "preD
 
 dependencies {
     implementation("androidx.activity:activity-ktx:1.10.1")
-    implementation("org.apache.commons:commons-compress:1.27.1")
-    implementation("commons-codec:commons-codec:1.17.2")
+    implementation("org.apache.commons:commons-compress:1.28.0")
+    implementation("commons-codec:commons-codec:1.19.0")
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("com.hierynomus:sshj:0.40.0")
-    androidTestImplementation("org.bouncycastle:bcprov-jdk18on:1.80")
+    androidTestImplementation("org.bouncycastle:bcprov-jdk18on:1.87")
+    androidTestImplementation("org.bouncycastle:bcpkix-jdk18on:1.87")
 }
 
 tasks.register("checkRuntime") {

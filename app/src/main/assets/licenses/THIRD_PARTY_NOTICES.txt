@@ -997,11 +997,11 @@ Only releaseRuntimeClasspath artifacts are listed. Test-only dependencies are ex
 | androidx.tracing:tracing | 1.0.0 | The Apache Software License, Version 2.0 |
 | androidx.versionedparcelable:versionedparcelable | 1.1.1 | Apache License 2.0 |
 | com.google.guava:listenablefuture | 1.0 | Apache License 2.0 |
-| commons-codec:commons-codec | 1.17.2 | Apache License 2.0 |
-| commons-io:commons-io | 2.16.1 | Apache License 2.0 |
-| org.apache.commons:commons-compress | 1.27.1 | Apache License 2.0 |
-| org.apache.commons:commons-lang3 | 3.16.0 | Apache License 2.0 |
-| org.jetbrains.kotlin:kotlin-stdlib | 2.1.20 | Apache License 2.0 |
+| commons-codec:commons-codec | 1.19.0 | Apache License 2.0 |
+| commons-io:commons-io | 2.20.0 | Apache License 2.0 |
+| org.apache.commons:commons-compress | 1.28.0 | Apache License 2.0 |
+| org.apache.commons:commons-lang3 | 3.18.0 | Apache License 2.0 |
+| org.jetbrains.kotlin:kotlin-stdlib | 2.4.20 | Apache-2.0 |
 | org.jetbrains.kotlin:kotlin-stdlib-jdk7 | 1.8.20 | The Apache License, Version 2.0 |
 | org.jetbrains.kotlin:kotlin-stdlib-jdk8 | 1.8.20 | Apache License 2.0 |
 | org.jetbrains.kotlinx:kotlinx-coroutines-android | 1.7.3 | Apache License 2.0 |
@@ -1733,7 +1733,7 @@ Only releaseRuntimeClasspath artifacts are listed. Test-only dependencies are ex
 
 
 
-===== commons-codec-commons-codec-1.17.2--META-INF--LICENSE.txt =====
+===== commons-codec-commons-codec-1.19.0--META-INF--LICENSE.txt =====
 
                                  Apache License
                            Version 2.0, January 2004
@@ -1929,7 +1929,7 @@ Only releaseRuntimeClasspath artifacts are listed. Test-only dependencies are ex
    you may not use this file except in compliance with the License.
    You may obtain a copy of the License at
 
-       http://www.apache.org/licenses/LICENSE-2.0
+       https://www.apache.org/licenses/LICENSE-2.0
 
    Unless required by applicable law or agreed to in writing, software
    distributed under the License is distributed on an "AS IS" BASIS,
@@ -1938,15 +1938,15 @@ Only releaseRuntimeClasspath artifacts are listed. Test-only dependencies are ex
    limitations under the License.
 
 
-===== commons-codec-commons-codec-1.17.2--META-INF--NOTICE.txt =====
+===== commons-codec-commons-codec-1.19.0--META-INF--NOTICE.txt =====
 Apache Commons Codec
-Copyright 2002-2024 The Apache Software Foundation
+Copyright 2002-2025 The Apache Software Foundation
 
 This product includes software developed at
 The Apache Software Foundation (https://www.apache.org/).
 
 
-===== commons-io-commons-io-2.16.1--META-INF--LICENSE.txt =====
+===== commons-io-commons-io-2.20.0--META-INF--LICENSE.txt =====
 
                                  Apache License
                            Version 2.0, January 2004
@@ -2142,7 +2142,7 @@ The Apache Software Foundation (https://www.apache.org/).
    you may not use this file except in compliance with the License.
    You may obtain a copy of the License at
 
-       http://www.apache.org/licenses/LICENSE-2.0
+       https://www.apache.org/licenses/LICENSE-2.0
 
    Unless required by applicable law or agreed to in writing, software
    distributed under the License is distributed on an "AS IS" BASIS,
@@ -2152,15 +2152,15 @@ The Apache Software Foundation (https://www.apache.org/).
 
 
 
-===== commons-io-commons-io-2.16.1--META-INF--NOTICE.txt =====
+===== commons-io-commons-io-2.20.0--META-INF--NOTICE.txt =====
 Apache Commons IO
-Copyright 2002-2024 The Apache Software Foundation
+Copyright 2002-2025 The Apache Software Foundation
 
 This product includes software developed at
 The Apache Software Foundation (https://www.apache.org/).
 
 
-===== org.apache.commons-commons-compress-1.27.1--META-INF--LICENSE.txt =====
+===== org.apache.commons-commons-compress-1.28.0--META-INF--LICENSE.txt =====
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -2355,7 +2355,7 @@ The Apache Software Foundation (https://www.apache.org/).
    you may not use this file except in compliance with the License.
    You may obtain a copy of the License at
 
-       http://www.apache.org/licenses/LICENSE-2.0
+       https://www.apache.org/licenses/LICENSE-2.0
 
    Unless required by applicable law or agreed to in writing, software
    distributed under the License is distributed on an "AS IS" BASIS,
@@ -2364,15 +2364,15 @@ The Apache Software Foundation (https://www.apache.org/).
    limitations under the License.
 
 
-===== org.apache.commons-commons-compress-1.27.1--META-INF--NOTICE.txt =====
+===== org.apache.commons-commons-compress-1.28.0--META-INF--NOTICE.txt =====
 Apache Commons Compress
-Copyright 2002-2024 The Apache Software Foundation
+Copyright 2002-2025 The Apache Software Foundation
 
 This product includes software developed at
 The Apache Software Foundation (https://www.apache.org/).
 
 
-===== org.apache.commons-commons-lang3-3.16.0--META-INF--LICENSE.txt =====
+===== org.apache.commons-commons-lang3-3.18.0--META-INF--LICENSE.txt =====
 
                                  Apache License
                            Version 2.0, January 2004
@@ -2568,7 +2568,7 @@ The Apache Software Foundation (https://www.apache.org/).
    you may not use this file except in compliance with the License.
    You may obtain a copy of the License at
 
-       http://www.apache.org/licenses/LICENSE-2.0
+       https://www.apache.org/licenses/LICENSE-2.0
 
    Unless required by applicable law or agreed to in writing, software
    distributed under the License is distributed on an "AS IS" BASIS,
@@ -2577,9 +2577,9 @@ The Apache Software Foundation (https://www.apache.org/).
    limitations under the License.
 
 
-===== org.apache.commons-commons-lang3-3.16.0--META-INF--NOTICE.txt =====
+===== org.apache.commons-commons-lang3-3.18.0--META-INF--NOTICE.txt =====
 Apache Commons Lang
-Copyright 2001-2024 The Apache Software Foundation
+Copyright 2001-2025 The Apache Software Foundation
 
 This product includes software developed at
 The Apache Software Foundation (https://www.apache.org/).

@@ -374,83 +374,83 @@
   {
     "group": "commons-codec",
     "name": "commons-codec",
-    "version": "1.17.2",
-    "artifact": "commons-codec-1.17.2.jar",
+    "version": "1.19.0",
+    "artifact": "commons-codec-1.19.0.jar",
     "licenses": [
       {
         "name": "Apache License 2.0",
         "url": "https://www.apache.org/licenses/LICENSE-2.0"
       }
     ],
-    "homepage": "https://commons.apache.org/proper/commons-codec/",
+    "homepage": "",
     "noticeFiles": [
-      "maven-texts/commons-codec-commons-codec-1.17.2--META-INF--LICENSE.txt",
-      "maven-texts/commons-codec-commons-codec-1.17.2--META-INF--NOTICE.txt"
+      "maven-texts/commons-codec-commons-codec-1.19.0--META-INF--LICENSE.txt",
+      "maven-texts/commons-codec-commons-codec-1.19.0--META-INF--NOTICE.txt"
     ]
   },
   {
     "group": "commons-io",
     "name": "commons-io",
-    "version": "2.16.1",
-    "artifact": "commons-io-2.16.1.jar",
+    "version": "2.20.0",
+    "artifact": "commons-io-2.20.0.jar",
     "licenses": [
       {
         "name": "Apache License 2.0",
         "url": "https://www.apache.org/licenses/LICENSE-2.0"
       }
     ],
-    "homepage": "",
+    "homepage": "https://commons.apache.org/proper/commons-io/",
     "noticeFiles": [
-      "maven-texts/commons-io-commons-io-2.16.1--META-INF--LICENSE.txt",
-      "maven-texts/commons-io-commons-io-2.16.1--META-INF--NOTICE.txt"
+      "maven-texts/commons-io-commons-io-2.20.0--META-INF--LICENSE.txt",
+      "maven-texts/commons-io-commons-io-2.20.0--META-INF--NOTICE.txt"
     ]
   },
   {
     "group": "org.apache.commons",
     "name": "commons-compress",
-    "version": "1.27.1",
-    "artifact": "commons-compress-1.27.1.jar",
+    "version": "1.28.0",
+    "artifact": "commons-compress-1.28.0.jar",
     "licenses": [
       {
         "name": "Apache License 2.0",
         "url": "https://www.apache.org/licenses/LICENSE-2.0"
       }
     ],
-    "homepage": "",
+    "homepage": "https://commons.apache.org/proper/commons-compress/",
     "noticeFiles": [
-      "maven-texts/org.apache.commons-commons-compress-1.27.1--META-INF--LICENSE.txt",
-      "maven-texts/org.apache.commons-commons-compress-1.27.1--META-INF--NOTICE.txt"
+      "maven-texts/org.apache.commons-commons-compress-1.28.0--META-INF--LICENSE.txt",
+      "maven-texts/org.apache.commons-commons-compress-1.28.0--META-INF--NOTICE.txt"
     ]
   },
   {
     "group": "org.apache.commons",
     "name": "commons-lang3",
-    "version": "3.16.0",
-    "artifact": "commons-lang3-3.16.0.jar",
+    "version": "3.18.0",
+    "artifact": "commons-lang3-3.18.0.jar",
     "licenses": [
       {
         "name": "Apache License 2.0",
         "url": "https://www.apache.org/licenses/LICENSE-2.0"
       }
     ],
-    "homepage": "",
+    "homepage": "https://commons.apache.org/proper/commons-lang/",
     "noticeFiles": [
-      "maven-texts/org.apache.commons-commons-lang3-3.16.0--META-INF--LICENSE.txt",
-      "maven-texts/org.apache.commons-commons-lang3-3.16.0--META-INF--NOTICE.txt"
+      "maven-texts/org.apache.commons-commons-lang3-3.18.0--META-INF--LICENSE.txt",
+      "maven-texts/org.apache.commons-commons-lang3-3.18.0--META-INF--NOTICE.txt"
     ]
   },
   {
     "group": "org.jetbrains.kotlin",
     "name": "kotlin-stdlib",
-    "version": "2.1.20",
-    "artifact": "kotlin-stdlib-2.1.20.jar",
+    "version": "2.4.20",
+    "artifact": "kotlin-stdlib-2.4.20.jar",
     "licenses": [
       {
-        "name": "Apache License 2.0",
-        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+        "name": "Apache-2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
       }
     ],
-    "homepage": "",
+    "homepage": "https://kotlinlang.org/",
     "noticeFiles": []
   },
   {
