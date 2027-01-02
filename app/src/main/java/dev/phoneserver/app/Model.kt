@@ -12,9 +12,12 @@ enum class EngineMode(val title: String) {
 
 data class UbuntuRelease(val version: String, val fileName: String, val baseUrl: String, val sha256: String)
 
-data class ServerConfig(val mode: EngineMode, val version: String, val port: Int, val memoryMb: Int = 2048) {
+data class ServerConfig(val mode: EngineMode, val version: String, val port: Int, val memoryMb: Int = 2048,
+    val access: SshAccess = SshAccess.LOCAL, val address: String = "", val publicKey: String = "",
+    val migrated: Boolean = false) {
     fun save(context: Context) {
         val data = JSONObject().put("mode", mode.name).put("version", version).put("port", port).put("memoryMb", memoryMb)
+        data.put("access",access.name).put("address",address).put("publicKey",publicKey).put("migrated",migrated)
         android.util.AtomicFile(File(context.filesDir, "server.json")).let { atomic ->
             val out = atomic.startWrite()
             try { out.write(data.toString().toByteArray()); atomic.finishWrite(out) }
@@ -24,7 +27,9 @@ data class ServerConfig(val mode: EngineMode, val version: String, val port: Int
     companion object {
         fun load(context: Context): ServerConfig? = runCatching {
             val j = JSONObject(File(context.filesDir, "server.json").readText())
-            ServerConfig(EngineMode.valueOf(j.getString("mode")), j.getString("version"), j.getInt("port"), j.optInt("memoryMb", 2048))
+            ServerConfig(EngineMode.valueOf(j.getString("mode")), j.getString("version"), j.getInt("port"), j.optInt("memoryMb", 2048),
+                SshAccess.saved(if(j.has("access")) j.optString("access") else null), j.optString("address"),
+                j.optString("publicKey"), j.optBoolean("migrated", !j.has("access")))
         }.getOrNull()
     }
 }
@@ -32,6 +37,7 @@ data class ServerConfig(val mode: EngineMode, val version: String, val port: Int
 data class InstallRequest(val release: UbuntuRelease, val config: ServerConfig, val password: CharArray)
 
 object ServerState {
+    @Volatile var listenAddress = ""
     var enginePid = 0
     var shellPid = 0
     var retryPending = false

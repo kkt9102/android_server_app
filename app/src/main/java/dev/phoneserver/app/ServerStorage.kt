@@ -9,7 +9,7 @@ import java.nio.file.attribute.BasicFileAttributes
 
 /** Deletes only guest-owned paths; never follows guest symlinks into Android storage. */
 class ServerStorage(private val directory: File) {
-    private val data = listOf("ubuntu", "vm", "firmware", "install-staging", "tmp", "etc", "qmp.sock")
+    private val data = listOf("managed-ssh.pub", "ubuntu", "vm", "firmware", "install-staging", "tmp", "etc", "qmp.sock")
     private val settings = listOf("server.json.bak", "server.json.new", "server.json")
     fun hasData() = (data + settings).any { Files.exists(File(directory,it).toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS) }
     fun delete() {

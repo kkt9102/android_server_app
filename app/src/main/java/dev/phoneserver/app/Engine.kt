@@ -22,10 +22,11 @@ class Engine(private val context: Context, private val downloadImage: (UbuntuRel
     )
     fun binary(name: String) = "$native/lib$name.so"
 
-    fun prootCommand(directory: File = root, command: List<String>): List<String> = listOf(
+    fun prootCommand(directory: File = root, command: List<String>, keys: File? = null): List<String> = listOf(
         binary("proot"), "--kill-on-exit", "--link2symlink", "--sysvipc", "-0", "-r", directory.path,
         "-b", "/dev", "-b", "/proc", "-b", "/sys",
         "-b", File(files,"phone-metrics").apply { mkdirs() }.path + ":/mnt/phone-metrics",
+    ) + (if (keys == null) emptyList() else listOf("-b", keys.path + ":/run/rephone_keys")) + listOf(
         "-w", "/root",
         "/usr/bin/env", "-i", "HOME=/root", "USER=root", "LOGNAME=root", "TERM=xterm-256color",
         "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin", "LANG=C.UTF-8", "TMPDIR=/tmp"
@@ -94,15 +95,15 @@ class Engine(private val context: Context, private val downloadImage: (UbuntuRel
         try { run(prootCommand(guest,listOf("/usr/sbin/chpasswd")),secret,2) } finally { secret.fill(0) }
         File(guest,"etc/ssh/sshd_config").writeText("""
             Port ${request.config.port}
-            ListenAddress 0.0.0.0
+            ListenAddress 127.0.0.1
             HostKey /etc/ssh/ssh_host_ed25519_key
             HostKey /etc/ssh/ssh_host_rsa_key
-            PermitRootLogin yes
-            PasswordAuthentication yes
+            PermitRootLogin prohibit-password
+            PasswordAuthentication no
             PermitEmptyPasswords no
             KbdInteractiveAuthentication no
             UsePAM no
-            StrictModes no
+            StrictModes yes
             PidFile /run/sshd.pid
             Subsystem sftp internal-sftp
         """.trimIndent()+"\n")
@@ -124,21 +125,27 @@ class Engine(private val context: Context, private val downloadImage: (UbuntuRel
             #cloud-config
             hostname: phoneserver
             disable_root: false
-            ssh_pwauth: true
+            ssh_pwauth: false
             users:
               - name: root
                 lock_passwd: false
                 hashed_passwd: '$hash'
                 shell: /bin/bash
+                ${if(request.config.publicKey.isEmpty()) "ssh_authorized_keys: []" else "ssh_authorized_keys: ['${SshKeys.parse(request.config.publicKey)}']"}
             chpasswd:
               expire: false
             write_files:
               - path: /etc/ssh/sshd_config.d/00-phoneserver.conf
                 permissions: '0600'
                 content: |
-                  PermitRootLogin yes
-                  PasswordAuthentication yes
+                  PermitRootLogin prohibit-password
+                  PasswordAuthentication no
                   PermitEmptyPasswords no
+                  KbdInteractiveAuthentication no
+                  AuthenticationMethods publickey
+                  MaxAuthTries 3
+                  LoginGraceTime 30
+                  DisableForwarding yes
             runcmd:
               - [systemctl, restart, ssh]
             final_message: "Re:Phone Ubuntu ready"
@@ -157,6 +164,41 @@ class Engine(private val context: Context, private val downloadImage: (UbuntuRel
         }
         copy("firmware",File(files,"firmware"))
     }
+    // Use an independent listener for proof of possession. Never reload the live daemon.
+    fun verifyLogin(access: SshAccess, address: String, port: Int, key: String): Boolean {
+        require(address in access.addresses(context))
+        val temp = File.createTempFile("proof-", ".pub", context.cacheDir)
+        try {
+            temp.writeText(SshKeys.authorized(access,key))
+            val command = listOf("/usr/bin/timeout","--foreground","-k","2","95") +
+                SshKeys.daemon(address,port,true)
+            val fingerprint = SshKeys.fingerprint(key)
+            // A ProcessBuilder child is only the PRoot tracer. Own a separate process group
+            // so the test daemon cannot survive cancellation, even if the tracer exits first.
+            val done = java.util.concurrent.CountDownLatch(1)
+            val session = PtySession(prootCommand(command=command,keys=temp),environment,files.path) { done.countDown() }
+            val deadline = android.os.SystemClock.elapsedRealtime()+90000
+            try {
+                while (session.alive && android.os.SystemClock.elapsedRealtime()<deadline) {
+                    val output = session.history().joinToString("") { String(it,Charsets.UTF_8) }
+                    if (output.lineSequence().any { line ->
+                        line.startsWith("Accepted publickey for root from ") &&
+                            line.trimEnd().endsWith(" ED25519 $fingerprint")
+                    }) return true
+                    done.await(200,TimeUnit.MILLISECONDS)
+                }
+                return false
+            } finally {
+                session.terminate()
+                try {
+                    if (!done.await(2,TimeUnit.SECONDS)) session.kill()
+                } finally {
+                    if (session.alive) session.kill()
+                }
+            }
+        } finally { temp.delete() }
+    }
+
     fun start(config: ServerConfig, onExit: (Int) -> Unit): PtySession {
         if(config.mode==EngineMode.VM) {
             val cm=context.getSystemService(ConnectivityManager::class.java)
@@ -164,7 +206,23 @@ class Engine(private val context: Context, private val downloadImage: (UbuntuRel
             File(files,"etc").mkdirs()
             File(files,"etc/resolv.conf").writeText(dns.joinToString("\n",postfix="\n") { "nameserver $it" })
         }
-        val command=if(config.mode==EngineMode.PROOT) prootCommand(command=listOf("/usr/sbin/sshd","-D","-e"))
+        val address = when(config.access) {
+            SshAccess.LEGACY -> "0.0.0.0"
+            SshAccess.LOCAL -> "127.0.0.1"
+            else -> config.address.takeIf { it in config.access.addresses(context) } ?: run {
+                ServerState.log("선택한 주소가 없어 이 폰에서만 실행해요. 연결을 확인한 뒤 다시 시작하세요.")
+                "127.0.0.1"
+            }
+        }
+        ServerState.listenAddress = address
+        val command=if(config.mode==EngineMode.PROOT) {
+            if(config.access == SshAccess.LEGACY) prootCommand(command=listOf("/usr/sbin/sshd","-D","-e"))
+            else {
+                val keys = File(files,"managed-ssh.pub")
+                keys.writeText(if(address=="127.0.0.1") "" else SshKeys.authorized(config.access,config.publicKey))
+                prootCommand(command=SshKeys.daemon(address,config.port,false),keys=keys)
+            }
+        }
         else {
             val bios=File(files,"firmware/edk2-aarch64-code.fd")
             check(bios.exists()) { "ARM64 UEFI 펌웨어가 없어요." }
@@ -175,7 +233,7 @@ class Engine(private val context: Context, private val downloadImage: (UbuntuRel
                 "-device","virtio-blk-pci,drive=disk0",
                 "-drive","if=none,file=${File(files,"vm/seed.iso").path},format=raw,readonly=on,id=seed0",
                 "-device","virtio-blk-pci,drive=seed0",
-                "-netdev","user,id=net0,hostfwd=tcp:0.0.0.0:${config.port}-:22",
+                "-netdev","user,id=net0,hostfwd=tcp:$address:${config.port}-:22",
                 "-device","virtio-net-pci,netdev=net0,romfile=",
                 "-object","rng-random,filename=/dev/urandom,id=rng0","-device","virtio-rng-pci,rng=rng0",
                 "-qmp","unix:${File(files,"qmp.sock").path},server=on,wait=off")
@@ -184,9 +242,9 @@ class Engine(private val context: Context, private val downloadImage: (UbuntuRel
     }
     fun openTerminal(onExit: (Int) -> Unit): PtySession = PtySession(prootCommand(command=listOf("/bin/bash","--login")),environment,files.path,onExit)
 
-    fun sshReady(port: Int): Boolean = runCatching {
+    fun sshReady(port: Int, address: String = "127.0.0.1"): Boolean = runCatching {
         Socket().use { s ->
-            s.connect(InetSocketAddress("127.0.0.1",port),1000); s.soTimeout=1500
+            s.connect(InetSocketAddress(if(address=="0.0.0.0") "127.0.0.1" else address,port),1000); s.soTimeout=1500
             s.getInputStream().bufferedReader().readLine()?.startsWith("SSH-2.0-")==true
         }
     }.getOrDefault(false)

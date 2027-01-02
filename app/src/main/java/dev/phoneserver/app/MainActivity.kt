@@ -39,7 +39,7 @@ import org.json.JSONObject
 import java.io.File
 import java.util.concurrent.Executors
 
-private data class Draft(var mode: EngineMode=EngineMode.PROOT,var release: UbuntuRelease?=null,var step: Int=0,var memoryMb: Int=2048)
+private data class Draft(var vmKey: String="",var mode: EngineMode=EngineMode.PROOT,var release: UbuntuRelease?=null,var step: Int=0,var memoryMb: Int=2048)
 
 class MainActivity : ComponentActivity() {
     private val bg=Color.rgb(243,246,239)
@@ -166,6 +166,7 @@ class MainActivity : ComponentActivity() {
             "setup" -> setupScreen()
             "install" -> installScreen()
             "ssh" -> sshScreen()
+            "security" -> securityScreen()
             "power" -> powerScreen()
             "compatibility" -> compatibilityScreen()
             "memory" -> memoryScreen()
@@ -243,6 +244,10 @@ class MainActivity : ComponentActivity() {
             val confirm=input(this,"비밀번호 확인")
             confirm.inputType=InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
             confirm.transformationMethod=PasswordTransformationMethod.getInstance(); confirm.importantForAutofill=View.IMPORTANT_FOR_AUTOFILL_NO
+            val vmKey=if(draft.mode==EngineMode.VM) {
+                addView(text("가상머신 원격 SSH용 공개키 · 선택 사항\n건너뛰면 앱 터미널을 사용해요. 나중에 VM 안에서 직접 키를 등록해야 해요.",14f,muted))
+                keyField(this).apply { setText(draft.vmKey) }
+            } else null
             val portInput=input(this,"SSH 포트",port.toString(),true)
             if(draft.mode==EngineMode.VM) {
                 addView(text("가상머신 메모리",13f,muted,true))
@@ -267,6 +272,10 @@ class MainActivity : ComponentActivity() {
                 runCatching {
                     val value=pass.text.toString(); Validation.password(value)
                     require(value==confirm.text.toString()) { "비밀번호가 서로 달라요." }
+                    val key=vmKey?.text?.toString().orEmpty()
+                    draft.vmKey=if(key.isBlank()) "" else runCatching { SshKeys.parse(key) }.getOrElse {
+                        error("Ed25519 공개키(.pub) 한 줄만 입력해 주세요.")
+                    }
                     port=Validation.port(portInput.text.toString()); password=value
                     draft.step=3; render()
                 }.onFailure { message(it.message ?: "입력값을 확인해 주세요") }
@@ -280,12 +289,12 @@ class MainActivity : ComponentActivity() {
             addView(text("Ubuntu ${draft.release?.version}",25f,Color.WHITE,true)); gap(this)
             addView(text("${draft.mode.title}\n계정 root · SSH 포트 $port\n${if(draft.mode==EngineMode.VM) "메모리 ${draft.memoryMb}MB · 가상 디스크 12GB" else "최소 여유 공간 3GB"}",15f,Color.WHITE))
         }
-        card { addView(text("접속은 설치 후에",17f,bold=true)); gap(this,8); addView(text("비밀번호는 설치에만 사용하며 앱 설정이나 로그에 저장하지 않아요. SSH 비밀번호 로그인은 활성화돼요. 외부 접속에는 VPN 또는 공유기 설정이 별도로 필요해요.",14f,muted)) }
+        card { addView(text("접속은 설치 후에",17f,bold=true)); gap(this,8); addView(text("처음에는 이 폰의 앱 터미널에서만 사용해요. SSH 비밀번호 로그인은 꺼져 있어요. PC 접속은 설치 후 SSH 보안 설정에서 열 수 있어요.",14f,muted)) }
         if(draft.mode==EngineMode.VM) body.addView(text("첫 부팅에서 계정·SSH 설정이 적용돼요. 가속 없는 에뮬레이션이므로 부팅 시간이 길어질 수 있어요.",13f,muted))
         button(body,"Ubuntu 설치 시작") {
             val release=draft.release ?: return@button
             if(password.isEmpty()) { draft.step=2; render(); return@button }
-            if (!link.prepare(InstallRequest(release,ServerConfig(draft.mode,release.version,port,draft.memoryMb),password.toCharArray()))) {
+            if (!link.prepare(InstallRequest(release,ServerConfig(draft.mode,release.version,port,draft.memoryMb,publicKey=draft.vmKey),password.toCharArray()))) {
                 message("서버 연결을 기다린 후 다시 시도하세요"); return@button
             }
             password=""; ServerState.busy=true; ServerState.status="설치 준비 중"
@@ -314,7 +323,7 @@ class MainActivity : ComponentActivity() {
         card(dark=true) {
             addView(text(if(ServerState.running) "●  ONLINE" else "○  OFFLINE",12f,green,true)); gap(this,12)
             statusView=text(ServerState.status,23f,Color.WHITE,true); addView(statusView); gap(this,12)
-            addView(text("SSH ${if(ServerState.sshReady) "응답 확인됨" else "응답 확인 전"}\n외부 접속  별도 네트워크 설정 필요",13f,Color.rgb(213,227,217)))
+            addView(text("SSH ${if(ServerState.sshReady) "응답 확인됨" else "응답 확인 전"}\n다음 시작 · ${config.access.label}",13f,Color.rgb(213,227,217)))
         }
         card { addView(text("휴대폰 상태",17f,bold=true)); gap(this,10); statsView=text("확인 중",14f,muted); addView(statsView) }
         if(config.mode==EngineMode.VM) card {
@@ -347,6 +356,7 @@ class MainActivity : ComponentActivity() {
             historyView = text(ServerState.events,12f,muted)
             addView(historyView)
         }
+        button(body,"SSH 보안 설정",false) { screen="security"; render() }
         button(body,"SSH 접속 방법",false) { screen="ssh"; render() }
         button(body,"절전 설정 확인",false) { screen="power"; render() }
         button(body,"${config.mode.title} 완전 삭제",false) { confirmServerDeletion() }.isEnabled=!ServerState.busy
@@ -475,26 +485,152 @@ class MainActivity : ComponentActivity() {
         }
         statsView?.text="전체 RAM  ${gib(info.totalMem-info.availMem)} / ${gib(info.totalMem)}GB\n휴대폰 저장 공간  ${gib(filesDir.usableSpace)}GB 남음\n화면 프로세스  ${pss/1024}MB (게스트 프로세스 제외)\n$runtime\n배터리  ${if(level>=0 && scale>0) level*100/scale else "—"}% · ${temperature}°C\n서버 실행  ${elapsed/3600}시간 ${elapsed%3600/60}분\nRSS는 공유 메모리를 중복 포함할 수 있고, Android 제한으로 수집 범위가 달라져요.\n$warning"
     }
+    private var keyTest: java.util.concurrent.Future<*>? = null
+
+    private fun saveSecurity(config: ServerConfig) {
+        val details = when {
+            config.access==SshAccess.LEGACY -> "이전 설정으로 돌아가면 모든 네트워크에서 비밀번호 접속이 허용될 수 있어요."
+            config.access==SshAccess.LOCAL -> "다른 기기에서 새로 접속할 수 없어요. 관리할 때는 앱 터미널을 사용하세요."
+            config.mode==EngineMode.VM -> "VM 내부 인증 설정은 유지해요. 이전 VM은 비밀번호 로그인이 가능할 수 있어요."
+            else -> "등록한 키 하나로만 root 로그인을 허용해요. 기존 키 파일은 보존하지만 다른 키와 SSH 터널은 사용할 수 없어요."
+        }
+        AlertDialog.Builder(this).setTitle("다음 시작부터 ${config.access.label}")
+            .setMessage("$details\n\n지금은 연결을 끊지 않아요. 자동 복구로 재시작할 때도 새 설정이 적용돼요.")
+            .setNegativeButton("취소",null).setPositiveButton("다음 시작에 적용") { _,_ ->
+                link.accessResult = { saved ->
+                    if(!isDestroyed) {
+                        message(if(saved) "저장했어요. 실행 중인 연결은 유지돼요." else "저장하지 못했어요. 서버 상태와 네트워크를 확인하세요.")
+                        if(screen=="security") render()
+                    }
+                }
+                if(!link.saveAccess(config)) message("서버 관리 서비스 연결을 기다려 주세요.")
+            }.show()
+    }
+
+    private fun keyField(parent: LinearLayout): EditText {
+        parent.addView(text("PC에서 만든 Ed25519 공개키(.pub) 한 줄을 붙여 넣으세요. 개인키 파일은 휴대폰에 옮기지 마세요.",14f,muted))
+        val field=input(parent,"공개키 · ssh-ed25519 로 시작")
+        field.isSaveEnabled=false
+        field.importantForAutofill=View.IMPORTANT_FOR_AUTOFILL_NO
+        field.inputType=InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        button(parent,"PC에서 공개키 찾는 법",false) {
+            AlertDialog.Builder(this).setTitle("PC에서 공개키 준비")
+                .setMessage("Mac · Linux\ncat ~/.ssh/id_ed25519.pub\n\nWindows PowerShell\nGet-Content ~/.ssh/id_ed25519.pub\n\n파일이 없다면 ssh-keygen -t ed25519 로 만드세요. 기존 키를 덮어쓰지 마세요. 지문 비교는 ssh-keygen -lf ~/.ssh/id_ed25519.pub 로 할 수 있어요.")
+                .setPositiveButton("확인",null).show()
+        }
+        return field
+    }
+
+    private fun testKey(config: ServerConfig) {
+        if(keyTest?.isDone==false) return
+        val port=runCatching { java.net.ServerSocket(0,1,java.net.InetAddress.getByName(config.address)).use { it.localPort } }
+            .getOrElse { message("이 주소에서 테스트할 수 없어요. VPN이나 Wi-Fi를 확인하세요."); return }
+        val command="ssh -T -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 -p $port root@${config.address}"
+        val dialog=AlertDialog.Builder(this).setTitle("90초 안에 PC에서 접속하세요")
+            .setMessage("공개키 지문\n${SshKeys.fingerprint(config.publicKey)}\n\n$command\n\n테스트용 포트예요. 잠시 뒤 실행하세요. 다른 키를 사용하면 파일 경로를 바꾸세요. 인증 후 자동으로 연결이 닫혀요.")
+            .setPositiveButton("명령어 복사",null).setNegativeButton("취소",null)
+            .setOnDismissListener { keyTest?.cancel(true) }.show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("SSH",command))
+        }
+        keyTest=work.submit {
+            val ok=runCatching { Engine(applicationContext).verifyLogin(config.access,config.address,port,config.publicKey) }.getOrDefault(false)
+            handler.post {
+                if(!isDestroyed && dialog.isShowing) {
+                    dialog.dismiss()
+                    if(ok) saveSecurity(config) else message("인증을 확인하지 못해 설정을 유지했어요. 주소와 키를 확인하세요.")
+                }
+            }
+        }
+    }
+
+    private fun securityScreen() {
+        val config=ServerConfig.load(this) ?: return
+        header("SSH 보안 설정","이 화면에서는 SSH만 관리해요. 웹 서버와 공유기 설정은 바뀌지 않아요.")
+        card {
+            addView(text("다음 시작 · ${config.access.label}",17f,bold=true))
+            if(ServerState.running) addView(text("현재 수신 주소  ${ServerState.listenAddress.ifEmpty { "확인 중" }}",14f,muted))
+            if(config.access==SshAccess.LEGACY) addView(text("이전 설치의 설정을 유지 중이에요. 모든 주소에서 비밀번호 로그인이 가능할 수 있어요.",14f,muted))
+            if(config.publicKey.isNotEmpty()) addView(text("등록한 공개키\n"+runCatching { SshKeys.fingerprint(config.publicKey) }.getOrDefault("키 형식을 확인하세요"),13f,muted))
+            if(config.mode==EngineMode.PROOT) {
+                addView(text("공개키 모드에서는 연결당 3회까지 인증을 시도할 수 있어요. 로그인 성공과 1분 내 실패 3회를 기록해요.",14f,muted))
+                if(!getSystemService(android.app.NotificationManager::class.java).areNotificationsEnabled())
+                    button(this,"접속 알림 설정 열기",false) {
+                        openSettings(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,packageName))
+                    }
+            }
+            addView(text("공유기 SSH 포트포워딩은 끄고, VPN에서 본인의 관리 기기만 허용하세요. 주소가 바뀌면 이 폰에서만 시작해요.",14f,muted))
+            button(this,"이 폰에서만 사용",false) {
+                saveSecurity(config.copy(access=SshAccess.LOCAL,address="",publicKey=""))
+            }
+        }
+        card {
+            addView(text("내 PC에서 접속",17f,bold=true))
+            val vm=config.mode==EngineMode.VM
+            if(vm && !config.migrated && config.publicKey.isEmpty()) {
+                addView(text("VM에 설치 키가 없어요. 앱 터미널에서 먼저 공개키와 SSH 설정을 직접 구성해야 해요. 이 화면에서 VM 디스크는 수정하지 않아요.",14f,muted))
+            }
+            val field=if(vm) null else keyField(this)
+            if(!vm) button(this,"폰의 호스트키 지문 확인",false) { fingerprint(config) }
+            addView(text(if(vm) "가상머신은 VPN 주소로만 추가 연결해요. VM 내부의 키 인증은 별도로 확인하세요." else "아래 주소를 누르면 별도 포트에서 로그인만 시험해요. 새 키를 확인한 뒤 저장할 수 있어요.",14f,muted))
+            for(scope in listOf(SshAccess.VPN,SshAccess.LAN)) {
+                if(vm && scope==SshAccess.LAN) continue
+                val addresses=scope.addresses(this@MainActivity)
+                if(scope==SshAccess.VPN && addresses.isEmpty()) addView(text("VPN 주소를 찾지 못했어요. Tailscale 연결 후 새로고침하세요.",14f,muted))
+                for(ip in addresses) button(this,if(scope==SshAccess.VPN) "VPN · $ip" else "집 Wi-Fi · $ip",scope==SshAccess.VPN) {
+                    val next=config.copy(access=scope,address=ip)
+                    if(field==null) {
+                        if(!config.migrated && config.publicKey.isEmpty()) {
+                            AlertDialog.Builder(this@MainActivity).setTitle("VM 안에 공개키를 등록했나요?")
+                                .setMessage("설치할 때 공개키를 건너뛰었어요. VM에 직접 등록한 키가 있어야 접속할 수 있어요.")
+                                .setNegativeButton("취소",null).setPositiveButton("등록했어요") { _,_ -> saveSecurity(next) }.show()
+                        } else saveSecurity(next)
+                    } else {
+                        val key=runCatching { SshKeys.parse(field.text.toString()) }.getOrNull()
+                        if(key==null) message("올바른 Ed25519 공개키 한 줄을 넣어 주세요.")
+                        else testKey(next.copy(publicKey=key))
+                    }
+                }
+            }
+            button(this,"주소 새로고침",false) { render() }
+        }
+        if(config.migrated && config.access!=SshAccess.LEGACY) button(body,"이전 설치의 SSH 설정 복원",false) {
+            saveSecurity(config.copy(access=SshAccess.LEGACY,address="",publicKey=""))
+        }
+        button(body,"서버 상태로 돌아가기",false) { screen="dashboard"; render() }
+    }
+
     private fun sshScreen() {
         val config=ServerConfig.load(this) ?: return
         header("SSH로 연결하기","PC의 터미널·PowerShell에서 실행하세요.")
         val cm=getSystemService(ConnectivityManager::class.java)
-        val addresses=cm.allNetworks.flatMap { network -> cm.getLinkProperties(network)?.linkAddresses.orEmpty() }
+        val active=if(ServerState.running) ServerState.listenAddress else when(config.access) {
+            SshAccess.LEGACY -> "0.0.0.0"
+            SshAccess.LOCAL -> "127.0.0.1"
+            else -> config.address
+        }
+        if(active=="127.0.0.1" || active.isEmpty()) {
+            card { addView(text("현재 PC 접속 주소가 없어요. 폰에서 터미널을 열거나 SSH 보안 설정에서 접속을 준비하세요.")) }
+            button(body,"SSH 보안 설정") { screen="security"; render() }
+            button(body,"절전 설정 이어서 확인",false) { screen="power"; render() }
+            return
+        }
+        val addresses=if(active!="0.0.0.0") listOf(active) else cm.allNetworks.flatMap { network -> cm.getLinkProperties(network)?.linkAddresses.orEmpty() }
             .map { it.address }.filter { it is java.net.Inet4Address && !it.isLoopbackAddress }.mapNotNull { it.hostAddress }.distinct()
         card {
-            addView(text("1. 같은 Wi-Fi에서 접속",18f,bold=true)); gap(this)
+            addView(text("1. PC에서 접속",18f,bold=true)); gap(this)
             if(addresses.isEmpty()) addView(text("네트워크 IPv4 주소가 없어요. Wi-Fi 연결을 확인해 주세요.",14f,muted))
             addresses.forEach { address ->
                 val command="ssh -p ${config.port} root@$address"
                 addView(text(command,14f).apply { typeface=Typeface.MONOSPACE; setTextIsSelectable(true) })
                 button(this,"접속 명령어 복사",false) { getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("SSH",command)); message("복사했어요") }
             }
-            gap(this); addView(text("설정한 Ubuntu root 비밀번호를 입력하세요. PC SSH 비밀번호 입력은 보통 화면에 표시되지 않아요. 최초 접속의 호스트키 지문은 아래 값과 비교하세요.",13f,muted))
+            gap(this); addView(text("등록한 키를 사용하세요. 이전 설치에서는 기존 인증 방식을 사용하세요. 최초 접속의 호스트키 지문은 아래 값과 비교하세요.",13f,muted))
             button(this,"호스트키 지문 확인",false) { fingerprint(config) }
         }
         card {
             addView(text("2. 외부에서 접속",18f,bold=true)); gap(this)
-            addView(text("VPN 방식: 폰과 PC에 Tailscale을 연결한 뒤, 위 주소 대신 폰의 Tailscale IP를 사용하세요.\n\n공유기 방식: TCP 외부 포트 → 폰 IPv4:${config.port}로 연결하세요. 이중 공유기·통신사 NAT에서는 추가 조치가 필요해요.\n\n가상머신은 SSH 포트만 기본 전달해요. 웹 서비스·PostgreSQL 포트는 현재 자동 전달하지 않아요.",14f,muted))
+            addView(text("폰과 PC에서 Tailscale을 연결하고 SSH 보안 설정에서 VPN 주소를 선택하세요. 인터넷 공유기에 SSH 포트를 공개하지 마세요.",14f,muted))
             button(this,"Tailscale 설치 안내",false) { openUrl("https://tailscale.com/download/android") }
         }
         button(body,"절전 설정 이어서 확인") { screen="power"; render() }

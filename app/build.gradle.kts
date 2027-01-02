@@ -20,8 +20,8 @@ android {
         manifestPlaceholders["appLabel"] = if (isolated) "Re:Phone 테스트" else if (continuity) "Re:Phone 24" else "Re:Phone"
         minSdk = 29
         targetSdk = 36
-        versionCode = 9
-        versionName = "0.1.8"
+        versionCode = 10
+        versionName = "0.1.9"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += "arm64-v8a" }
         externalNativeBuild { cmake { arguments += "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON" } }

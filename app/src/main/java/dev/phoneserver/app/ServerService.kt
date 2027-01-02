@@ -81,6 +81,24 @@ class ServerService : Service() {
                 else scheduleRecovery(if (recoveringListener) "SSH 무응답" else "엔진 종료")
                 ServerState.changed()
             } }
+            if(config.mode==EngineMode.PROOT) {
+                val current=ServerState.session
+                val events=LoginEvents { event -> handler.post {
+                    if(current===ServerState.session) {
+                        policy.record(event)
+                        val manager=getSystemService(NotificationManager::class.java)
+                        if(manager.areNotificationsEnabled()) {
+                            manager.createNotificationChannel(NotificationChannel("ssh-events","SSH 접속 알림",NotificationManager.IMPORTANCE_DEFAULT))
+                            val alert=Notification.Builder(this,"ssh-events")
+                                .setSmallIcon(dev.phoneserver.app.R.drawable.ic_server)
+                                .setVisibility(Notification.VISIBILITY_PRIVATE).setAutoCancel(true)
+                                .setContentTitle("Re:Phone · SSH").setContentText(event).build()
+                            runCatching { manager.notify(2,alert) }
+                        }
+                    }
+                } }
+                current?.listeners?.add { events.consume(it,android.os.SystemClock.elapsedRealtime()) }
+            }
             ServerState.running=true
             handler.post(monitor)
             ServerState.changed()
@@ -98,7 +116,7 @@ class ServerService : Service() {
             val session = ServerState.session ?: return
             if (!ServerState.running || closing) return
             Thread {
-                val ready = Engine(this@ServerService).sshReady(config.port)
+                val ready = Engine(this@ServerService).sshReady(config.port,ServerState.listenAddress)
                 handler.post {
                     if (session !== ServerState.session || closing || cancelled) return@post
                     val now = android.os.SystemClock.elapsedRealtime()
@@ -112,7 +130,7 @@ class ServerService : Service() {
                     }
                     if (ready != ServerState.sshReady) {
                         ServerState.sshReady = ready
-                        ServerState.status = if (ready) "SSH 접속 가능" else "서버 실행 중 · SSH 응답 대기"
+                        ServerState.status = if (ready) (if(ServerState.listenAddress=="127.0.0.1") "서버 실행 중 · 이 폰에서만" else "SSH 접속 가능") else "서버 실행 중 · SSH 응답 대기"
                         policy.record(ServerState.status)
                         updateNotification()
                     }

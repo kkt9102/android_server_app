@@ -12,6 +12,8 @@ private const val INPUT = 6
 private const val SIZE = 7
 private const val PREPARE = 8
 private const val ACCEPTED = 9
+private const val SAVE_ACCESS = 10
+private const val ACCESS_RESULT = 11
 
 private fun Messenger?.postMessage(kind: Int, body: Bundle = Bundle(), reply: Messenger? = null) =
     runCatching {
@@ -27,6 +29,14 @@ class ServerLink(private val activity: MainActivity, private val output: (ByteAr
     private var attached = false
     private var cols = 90
     private var rows = 28
+    var accessResult: ((Boolean) -> Unit)? = null
+    fun saveAccess(config: ServerConfig) = remote.postMessage(SAVE_ACCESS, Bundle().apply {
+        putString("access",config.access.name)
+        putString("address",config.address)
+        putString("publicKey",config.publicKey)
+        putString("engine",config.mode.name)
+    },inbox)
+
     private val inbox = Messenger(Handler(Looper.getMainLooper()) { msg ->
         val b = msg.data
         when (msg.what) {
@@ -35,6 +45,7 @@ class ServerLink(private val activity: MainActivity, private val output: (ByteAr
                 status = b.getString("status").orEmpty()
                 running = b.getBoolean("running")
                 busy = b.getBoolean("busy")
+                listenAddress = b.getString("listen").orEmpty()
                 sshReady = b.getBoolean("ssh")
                 startedAt = b.getLong("since")
                 progress = b.getInt("progress")
@@ -47,6 +58,7 @@ class ServerLink(private val activity: MainActivity, private val output: (ByteAr
                 changed()
             }
             OUTPUT -> if (attached) b.getByteArray("bytes")?.let(output)
+            ACCESS_RESULT -> accessResult?.invoke(b.getBoolean("saved"))
             ACCEPTED -> if (!activity.isDestroyed) install()
         }
         true
@@ -81,7 +93,7 @@ class ServerLink(private val activity: MainActivity, private val output: (ByteAr
             putString("version", r.release.version); putString("file", r.release.fileName)
             putString("url", r.release.baseUrl); putString("sha", r.release.sha256)
             putString("mode", r.config.mode.name); putInt("port", r.config.port)
-            putInt("memory", r.config.memoryMb); putCharArray("password", r.password)
+            putString("key",r.config.publicKey); putInt("memory", r.config.memoryMb); putCharArray("password", r.password)
         }, inbox)
     } finally { r.password.fill(0.toChar()) }
 }
@@ -95,7 +107,7 @@ class ServerEndpoint(private val service: ServerService, private val policy: Rec
         with(ServerState) {
             client.postMessage(STATE, Bundle().apply {
                 putString("status", status); putBoolean("running", running); putBoolean("busy", busy)
-                putBoolean("ssh", sshReady); putLong("since", startedAt); putInt("progress", progress)
+                putString("listen", listenAddress); putBoolean("ssh", sshReady); putLong("since", startedAt); putInt("progress", progress)
                 putInt("pid", session?.pid ?: 0); putInt("shell", ServerState.terminal?.takeIf { it.alive }?.pid ?: 0)
                 putBoolean("retry", retryPending)
                 putBoolean("mode", policy.enabled); putString("events", policy.history)
@@ -147,9 +159,32 @@ class ServerEndpoint(private val service: ServerService, private val policy: Rec
             DETACH -> detach()
             INPUT -> b.getByteArray("bytes")?.let { terminal?.send(it) }
             SIZE -> terminal?.resize(b.getInt("cols"), b.getInt("rows"))
+            SAVE_ACCESS -> {
+                val saved = runCatching {
+                    check(!ServerState.busy && !ServerState.retryPending)
+                    val config = requireNotNull(ServerConfig.load(service))
+                    check(config.mode.name == b.getString("engine"))
+                    val scope = SshAccess.valueOf(requireNotNull(b.getString("access")))
+                    val address = b.getString("address").orEmpty()
+                    val key = b.getString("publicKey").orEmpty()
+                    when(scope) {
+                        SshAccess.LEGACY -> check(config.migrated)
+                        SshAccess.LOCAL -> check(address.isEmpty())
+                        else -> {
+                            check(address in scope.addresses(service))
+                            if(config.mode == EngineMode.PROOT) check(SshKeys.parse(key) == key)
+                            else check(scope == SshAccess.VPN)
+                        }
+                    }
+                    config.copy(access=scope,address=address,
+                        publicKey=if(config.mode==EngineMode.VM) config.publicKey else key).save(service)
+                    ServerState.log("SSH 설정 저장 · 다음 시작부터 ${scope.label}")
+                }.isSuccess
+                target.postMessage(ACCESS_RESULT,Bundle().apply { putBoolean("saved",saved) })
+            }
             PREPARE -> {
                 val release = UbuntuRelease(b.getString("version")!!, b.getString("file")!!, b.getString("url")!!, b.getString("sha")!!)
-                val config = ServerConfig(EngineMode.valueOf(b.getString("mode")!!), release.version, b.getInt("port"), b.getInt("memory"))
+                val config = ServerConfig(EngineMode.valueOf(b.getString("mode")!!), release.version, b.getInt("port"), b.getInt("memory"), publicKey=b.getString("key").orEmpty())
                 val request = InstallRequest(release, config, b.getCharArray("password")!!)
                 ServerState.installRequest?.password?.fill(0.toChar())
                 ServerState.installRequest = request

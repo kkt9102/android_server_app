@@ -1,5 +1,6 @@
 package dev.phoneserver.app
 
+import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import net.schmizz.sshj.SSHClient
@@ -30,7 +31,14 @@ class FullInstallTest {
         val mode=if(selection=="vm") EngineMode.VM else EngineMode.PROOT
         val release=UbuntuImages.releases(mode).first { it.version=="24.04" }
         val password=UUID.randomUUID().toString()
-        val config=ServerConfig(mode,release.version,18022,1024)
+        check(context.packageName.endsWith(".isolated"))
+        Security.removeProvider("BC")
+        Security.insertProviderAt(BouncyCastleProvider(),1)
+        val pair=java.security.KeyPairGenerator.getInstance("Ed25519","BC").generateKeyPair()
+        val raw=pair.public.encoded.takeLast(32).toByteArray()
+        val blob=byteArrayOf(0,0,0,11)+"ssh-ed25519".toByteArray()+byteArrayOf(0,0,0,32)+raw
+        val key="ssh-ed25519 "+java.util.Base64.getEncoder().encodeToString(blob)
+        val config=ServerConfig(mode,release.version,18022,1024, publicKey=if(mode==EngineMode.VM) key else "")
         val fixture=File(context.getExternalFilesDir(null),if(mode==EngineMode.VM) "ubuntu-cloud-test.img" else "ubuntu-base-test.tar.gz")
         val engine=Engine(context) { image,target,cancelled ->
             if(fixture.isFile) {
@@ -42,25 +50,52 @@ class FullInstallTest {
         }
         if(reuse) {
             check(mode==EngineMode.PROOT && existing?.mode==mode)
-            val p=ProcessBuilder(engine.prootCommand(command=listOf("/usr/sbin/chpasswd"))).apply { environment().clear(); environment().putAll(engine.environment) }.start()
-            p.outputStream.use { it.write(("root:"+password+"\n").toByteArray()) }
-            assertTrue(p.waitFor(30,TimeUnit.SECONDS)); assertEquals(0,p.exitValue())
         } else engine.install(InstallRequest(release,config,password.toCharArray())) { false }
         var exitCode: Int?=null
-        val session=engine.start(config) { exitCode=it }
+        val address=if(mode==EngineMode.PROOT) SshAccess.LAN.addresses(context).first() else "127.0.0.1"
+        val managed=if(mode==EngineMode.PROOT) config.copy(address=address,access=SshAccess.LAN,publicKey=key) else config
+        val session=engine.start(managed) { exitCode=it }
         try {
             val deadline=System.nanoTime()+TimeUnit.MINUTES.toNanos(if(mode==EngineMode.VM) 20 else 2)
-            while(!engine.sshReady(config.port) && System.nanoTime()<deadline && session.alive) Thread.sleep(2000)
+            while(!engine.sshReady(config.port,address) && System.nanoTime()<deadline && session.alive) Thread.sleep(2000)
             val console={ session.history().flatMap { it.toList() }.toByteArray().toString(Charsets.UTF_8).takeLast(4000) }
-            assertTrue("SSH 준비 실패 · exit=$exitCode\n${console()}",engine.sshReady(config.port))
-            // Test-only loopback SSH client. Production connection instructions verify the host fingerprint.
-            Security.removeProvider("BC")
-            Security.insertProviderAt(BouncyCastleProvider(),1)
+            assertTrue("SSH 준비 실패 · exit=$exitCode\n${console()}",engine.sshReady(config.port,address))
+            // Only on an isolated test guest. Verify password denial separately from key success.
+            SSHClient().use { ssh ->
+                ssh.addHostKeyVerifier(PromiscuousVerifier())
+                ssh.connectTimeout=10000; ssh.timeout=20000
+                ssh.connect(address,config.port)
+                try {
+                    ssh.authPassword("root",password)
+                    fail("password authentication was accepted")
+                } catch (_: net.schmizz.sshj.userauth.UserAuthException) { }
+            }
             SSHClient().use { ssh ->
                 ssh.addHostKeyVerifier(PromiscuousVerifier())
                 ssh.connectTimeout=10_000; ssh.timeout=20_000
-                ssh.connect("127.0.0.1",config.port)
-                ssh.authPassword("root",password)
+                ssh.connect(address,config.port)
+                ssh.authPublickey("root",net.schmizz.sshj.userauth.keyprovider.KeyPairWrapper(pair))
+                if(mode==EngineMode.PROOT) {
+                    // Keep this authenticated session open throughout the short-lived GUI key test.
+                    val port=java.net.ServerSocket(0).use { it.localPort }
+                    val proof=java.util.concurrent.FutureTask {
+                        engine.verifyLogin(SshAccess.LAN,address,port,key)
+                    }
+                    val thread=Thread(proof).apply { start() }
+                    try {
+                        val waitUntil=SystemClock.elapsedRealtime()+8000
+                        while(!proof.isDone && !engine.sshReady(port,address) && SystemClock.elapsedRealtime()<waitUntil) Thread.sleep(150)
+                        SSHClient().use { checkClient ->
+                            checkClient.addHostKeyVerifier(PromiscuousVerifier())
+                            checkClient.connectTimeout=5000; checkClient.timeout=10000
+                            checkClient.connect(address,port)
+                            checkClient.authPublickey("root",net.schmizz.sshj.userauth.keyprovider.KeyPairWrapper(pair))
+                        }
+                        assertTrue("공개키 시험 확인",proof.get(8,TimeUnit.SECONDS))
+                        assertFalse("임시 포트 종료",engine.sshReady(port,address))
+                        assertTrue(ssh.isConnected)
+                    } finally { proof.cancel(true); thread.join(3000) }
+                }
                 ssh.startSession().use { channel ->
                     val command=channel.exec("printf phoneserver-e2e-ok; id -u; uname -r")
                     val output=command.inputStream.bufferedReader().readText()
